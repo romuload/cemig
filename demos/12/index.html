@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D·12 Regresso de seguradoras · Linha Viva</title>
+<link rel="stylesheet" href="../../shared/linha-viva.css">
+<style>
+:root{
+  --border:#E1E8E4; --rule:#EEF2EF; --control:#C9D3CD; --active:#E4ECE7; --raised:#F8FAF9;
+  --chart-1:var(--brand); --chart-muted:#C5CFCA; --grid:#E6ECE8; --axis-ink:#5F6B65;
+  --negative:var(--error); --positive:var(--success);
+  --side:232px; --rail:400px; --gap:20px; --pad:32px;
+}
+html,body{height:100%}
+body{font-size:15px;line-height:1.5;overflow:hidden}
+
+/* Barra superior: a única faixa escura, com a plaqueta da demo */
+.bar{height:52px;background:var(--field);color:var(--white);display:flex;align-items:center;gap:20px;padding:0 20px 0 20px}
+.bar .mark{color:var(--white);font-size:14px}
+.bar .sep{width:1px;height:24px;background:#1E4A38}
+.bar .prod{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.bar .scope{color:var(--green-200);font-size:14px}
+.bar .search{margin-left:auto;position:relative}
+.bar .search input{width:340px;height:34px;border:0;background:#0C3A28;color:var(--white);font:400 14px/1 var(--text);padding:0 12px 0 34px;outline:none}
+.bar .search input::placeholder{color:#9DBBAE}
+.bar .search input:focus{background:var(--white);color:var(--ink)}
+.bar .search svg{position:absolute;left:11px;top:10px;width:14px;height:14px;stroke:#9DBBAE;fill:none;stroke-width:1.6}
+.bar .note{font-size:13px;color:#9DBBAE}
+.bar button,.bar a.tool{all:unset;cursor:pointer;height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--green-100)}
+.bar button:hover,.bar a.tool:hover{color:var(--white);background:#0C3A28}
+.bar button:focus-visible,.bar a.tool:focus-visible{background:var(--accent);color:var(--ink)}
+.bar svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+
+.shell{display:grid;grid-template-columns:var(--side) 1fr;height:calc(100% - 52px)}
+.side{padding:20px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.side .grp{font-size:13px;color:var(--muted);padding:0 10px;margin:4px 0 8px}
+.side a{display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 10px;text-decoration:none;font-size:15px;color:var(--ink)}
+.side a span{color:var(--muted);font-size:14px}
+.side a:hover{background:var(--active)}
+.side a[aria-current="page"]{background:var(--active);font-weight:600}
+.side a:focus-visible{outline:none;background:var(--warning-bg)}
+.tour{margin-top:auto;padding:16px 10px 4px}
+.tour h2{font:600 14px/1.3 var(--text);margin-bottom:10px}
+.tour ol{list-style:none;display:flex;flex-direction:column;gap:2px}
+.tour li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--muted)}
+.tour li button{all:unset;cursor:pointer;flex:1;padding:3px 4px;margin:-3px -4px}
+.tour li button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.tour li button:focus-visible{background:var(--warning-bg);color:var(--ink)}
+.tour li.next{color:var(--ink);font-weight:600}
+.tour li::before{content:"";flex:none;width:12px;height:12px;margin-top:3px;box-shadow:inset 0 0 0 1.5px var(--neutral-400);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.tour li.done{color:var(--ink)}
+.tour li.done::before{background:var(--brand);box-shadow:none}
+.who{display:flex;align-items:center;gap:10px;padding:14px 10px 0;font-size:14px}
+.who b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green-100);color:var(--green-800);font-size:13px}
+.who span{display:block;color:var(--muted);font-size:13px}
+
+/* A folha de trabalho: canto superior direito cortado, a assinatura */
+.sheet{background:var(--surface);margin:0 8px 8px 0;border:1px solid var(--border);overflow:auto;position:relative;--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.view{padding:28px var(--pad) 40px;max-width:1400px}
+.view[hidden]{display:none}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:24px}
+.titlerow h1{font:700 28px/1.1 var(--display);letter-spacing:.005em}
+.titlerow p{margin-top:6px;color:var(--muted);font-size:15px}
+.titlerow .fresh{font-size:13px;color:var(--muted);white-space:nowrap}
+
+/* KPIs: um container dividido */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border)}
+.kpis > div{padding:16px 20px}
+.kpis > div + div{border-left:1px solid var(--border)}
+.kpis dt{font-size:13px;color:var(--muted)}
+.kpis dd{font:700 28px/1.15 var(--display);margin-top:6px}
+.kpis dd small{font:500 13px/1 var(--text);color:var(--muted);margin-left:6px}
+.kpis .lead dd{font-size:36px;color:var(--brand)}
+.kpis .lead dt{color:var(--ink);font-weight:500}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap);margin-top:var(--gap)}
+.panel{border:1px solid var(--border);padding:20px}
+.panel h2{font:600 16px/1.3 var(--text)}
+.panel .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.panel header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:14px}
+.panel header > div:first-child{flex:1 1 260px}
+.panel header a{font-size:14px;color:var(--brand);text-decoration:none;font-weight:500}
+.panel header a:hover{text-decoration:underline}
+.s8{grid-column:span 8}.s4{grid-column:span 4}.s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}.s12{grid-column:span 12}
+
+/* Barra 100% das recomendações */
+.stack{display:flex;gap:2px;height:14px;margin:18px 0 18px}
+.stack span{display:block;height:100%}
+.legend{width:100%;border-collapse:collapse}
+.legend td{padding:9px 0;border-top:1px solid var(--rule);font-size:15px}
+.legend td.num{text-align:right}
+.legend .dot{display:inline-block;width:10px;height:10px;margin-right:10px;vertical-align:-1px}
+.legend .pct{color:var(--muted);width:64px}
+
+table.data{width:100%;border-collapse:collapse}
+table.data th{font-weight:400;font-size:13px;color:var(--muted);text-align:left;padding:0 12px 10px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+table.data td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+table.data .num{text-align:right}
+table.data th:last-child,table.data td:last-child{padding-right:0}
+table.data tfoot td{font-weight:600;border-bottom:0;border-top:1px solid var(--border)}
+.muted{color:var(--muted)}
+.two{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:13px;font-weight:500}
+.pill.acordo{background:var(--success-bg);color:#0E5A2A}
+.pill.revisar{background:var(--warning-bg);color:#6B4700}
+.pill.contestar{background:#EDF0EE;color:#33403A}
+.pill.enviada{background:var(--info-bg);color:#123F8F}
+.pill.aceito{background:var(--brand);color:var(--white)}
+.pill.recusado{background:var(--error-bg);color:#8A1B12}
+
+.status-list{list-style:none}
+.status-list li{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.status-list li:first-child{border-top:0}
+.status-list b{font:700 24px/1 var(--display)}
+.panel .foot{margin-top:16px}
+
+/* Fila */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-bottom:1px solid var(--border);margin-bottom:0;padding-bottom:6px}
+.tabs{display:flex;gap:4px}
+.tabs button{all:unset;cursor:pointer;padding:10px 12px 12px;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button span{margin-left:6px;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tabs button:hover{color:var(--ink)}
+.tabs button:focus-visible{background:var(--warning-bg)}
+.filters select{margin-left:auto;height:34px;border:1px solid var(--control);background:var(--surface);font:400 14px var(--text);padding:0 8px;color:var(--ink)}
+.queue{display:grid;grid-template-columns:1fr var(--rail);gap:var(--gap);margin-top:var(--gap);align-items:start}
+.qtable{border:1px solid var(--border);max-height:calc(100vh - 290px);overflow:auto}
+.qtable table.data th{position:sticky;top:0;background:var(--surface);padding-top:12px;z-index:1}
+.qtable table.data td:first-child,.qtable table.data th:first-child{padding-left:16px}
+.qtable table.data td:last-child,.qtable table.data th:last-child{padding-right:16px}
+.qtable tbody tr{cursor:pointer}
+.qtable td:not(.first){white-space:nowrap}
+.qtable tbody tr:hover td{background:var(--raised)}
+.qtable tbody tr[aria-selected="true"] td{background:var(--active)}
+.qtable tbody tr:focus-visible{outline:none}
+.qtable tbody tr:focus-visible td{background:var(--warning-bg)}
+.chance{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end}
+.chance i{display:block;width:56px;height:4px;background:var(--rule);position:relative}
+.chance i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--brand)}
+.qcount{font-size:13px;color:var(--muted);padding:10px 16px}
+
+/* Painel do caso */
+.case{border:1px solid var(--border);max-height:calc(100vh - 290px);overflow:auto}
+.case > section{padding:18px 20px;border-top:1px solid var(--rule)}
+.case > section:first-child{border-top:0}
+.case .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.case .head h2{font:700 26px/1 var(--display)}
+.case .head p{color:var(--muted);font-size:14px;margin-top:4px}
+.case h3{font:600 14px/1.3 var(--text);margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{text-align:right}
+.tl{list-style:none;position:relative}
+.tl li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:6px 0;font-size:14px;line-height:1.4}
+.tl time{color:var(--muted);font-variant-numeric:tabular-nums}
+.tl small{display:block;font-size:13px;color:var(--muted)}
+.tl li.dano span{font-weight:600}
+.tl li.lacuna span{color:var(--warning)}
+.factors{list-style:none;display:flex;flex-direction:column;gap:8px}
+.factors li{display:grid;grid-template-columns:1fr 120px 44px;gap:10px;align-items:center;font-size:14px}
+.factors .axis{position:relative;height:10px}
+.factors .axis::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--control)}
+.factors .axis span{position:absolute;top:2px;height:6px}
+.factors .v{text-align:right;color:var(--muted);font-size:13px}
+.big{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.big b{font:700 40px/1 var(--display)}
+.big span{color:var(--muted);font-size:14px}
+.calc label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.calc input[type=range]{width:100%;accent-color:var(--brand)}
+.calc .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:2px}
+.calc dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:16px;font-size:15px}
+.calc dt{color:var(--muted)}
+.calc dd{text-align:right;font-weight:600}
+.calc dd.save{color:var(--success)}
+.calc dd.loss{color:var(--error)}
+.calc .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.calc .done{margin-top:16px;padding:12px 14px;background:var(--success-bg);color:#0E5A2A;font-size:14px}
+.calc .wait{margin-top:16px;padding:12px 14px;background:var(--info-bg);color:#123F8F;font-size:14px}
+.calc .counter{margin-top:16px;padding:12px 14px;background:var(--warning-bg);color:#6B4700;font-size:14px}
+.calc .counter .btn{margin-top:10px}
+
+/* Causas na rede */
+.mun{list-style:none}
+.mun li{display:grid;grid-template-columns:170px 1fr 56px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.mun .track{height:10px;background:var(--rule);position:relative}
+.mun .track span{position:absolute;inset:0 auto 0 0;background:var(--brand)}
+.mun .track span.lac{background:#C5CFCA;left:auto}
+.mun .n{text-align:right}
+.keyline{display:flex;gap:18px;font-size:13px;color:var(--muted);flex:none;white-space:nowrap}
+.keyline i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.gap-bar{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.gap-bar i{display:block;width:64px;height:4px;background:var(--rule);position:relative}
+.gap-bar i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--neutral-600)}
+.gap-bar.hi i::after{background:var(--error)}
+.gap-bar.hi{color:var(--error)}
+.report-stamp{font-size:14px;color:var(--success);font-weight:500}
+
+/* Destaque do roteiro */
+.spot{outline:3px solid var(--accent);outline-offset:4px;animation:spot 1.2s var(--ease) 2}
+@keyframes spot{50%{outline-offset:9px;outline-color:rgba(242,169,0,.35)}}
+
+/* Sinistro ao vivo */
+@keyframes arrive{from{background:var(--accent)}to{background:transparent}}
+.qtable tbody tr.new td{animation:arrive 2.4s var(--ease)}
+.intake{padding:20px}
+.intake h2{font:700 26px/1 var(--display)}
+.intake p{color:var(--muted);font-size:14px;margin-top:4px}
+.intake ol{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.intake li{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--muted)}
+.intake li::before{content:"";flex:none;width:14px;height:14px;box-shadow:inset 0 0 0 1.5px var(--neutral-400);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.intake li.on{color:var(--ink)}
+.intake li.on::before{background:var(--accent);box-shadow:none;animation:spot 1s infinite}
+.intake li.ok{color:var(--ink)}
+.intake li.ok::before{background:var(--brand);box-shadow:none;animation:none}
+
+/* Lote */
+.linkbtn{all:unset;cursor:pointer;margin-left:auto;white-space:nowrap;font-size:14px;font-weight:500;color:var(--brand);padding:6px 2px}
+.linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.linkbtn:focus-visible{background:var(--warning-bg)}
+.filters select{margin-left:0}
+.qtable table.data td.ck,.qtable table.data th.ck{width:44px;padding-right:0;padding-left:16px}
+.qtable table.data td.ck + td,.qtable table.data th.ck + th{padding-left:10px}
+.qtable input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand);cursor:pointer;vertical-align:middle}
+.batch{display:flex;align-items:center;gap:28px;margin-top:var(--gap);padding:14px 18px;background:var(--green-50);border:1px solid var(--green-200)}
+.batch[hidden]{display:none}
+.batch .n{font:700 26px/1 var(--display)}
+.batch dl{display:flex;gap:28px;font-size:14px}
+.batch dt{color:var(--muted);font-size:13px}
+.batch dd{font-weight:600}
+.batch dd.save{color:var(--success)}
+.batch .acts{margin-left:auto;display:flex;gap:12px;align-items:center}
+
+/* Mapa */
+#mapa svg{display:block;width:100%;height:auto;max-height:460px}
+#mapa .uf{fill:var(--green-50);stroke:var(--green-200);stroke-width:2}
+#mapa circle{fill:var(--brand);fill-opacity:.78;stroke:var(--white);stroke-width:2;cursor:pointer;transition:fill-opacity .2s}
+#mapa circle.gap{stroke:var(--error);stroke-width:4}
+#mapa circle.hi,#mapa circle:hover,#mapa circle:focus-visible{fill-opacity:1;outline:none;stroke:var(--accent);stroke-width:5}
+#mapa text{font:500 24px var(--text);fill:var(--ink);paint-order:stroke;stroke:var(--green-50);stroke-width:5px;pointer-events:none}
+#mapa text.n{font-weight:400;font-size:21px;fill:var(--muted)}
+.map-cap{min-height:22px;margin-top:8px;font-size:14px}
+.k-dot{background:var(--brand);border-radius:50%}
+.k-ring{border-radius:50%;box-shadow:inset 0 0 0 2px var(--error)}
+.mun li{cursor:default}
+.mun li.hi{background:var(--active)}
+.mun li{grid-template-columns:150px 1fr 48px 52px;padding:7px 6px;margin:0 -6px}
+.mun .gp{text-align:right;color:var(--muted)}
+.mun .gp.bad{color:var(--error);font-weight:600}
+
+/* Tabelas responsivas: colunas descem para a primeira célula (rótulo: valor) */
+.qtable,.panel{container-type:inline-size}
+table.data .idn{font-weight:inherit}
+table.data .pop{display:none;margin-top:6px}
+table.data .pop > div{display:none;font-size:14px;line-height:1.45;margin-top:2px}
+table.data .pop dt{display:inline;color:var(--muted)}
+table.data .pop dt::after{content:": "}
+table.data .pop dd{display:inline}
+table.data .pop .pill{vertical-align:middle}
+@container (max-width:680px){
+  table.data .idn{font-weight:600}
+  table.data td.ck{vertical-align:top}
+  table.data th.m,table.data td.m{display:none}
+  table.data .pop{display:block}
+  table.data .pop > div.m{display:block}
+}
+@container (max-width:470px){
+  table.data th.s,table.data td.s{display:none}
+  table.data .pop > div.s{display:block}
+  table.data .pop > div{margin-top:8px}
+  table.data .pop dt{display:block;font-size:13px}
+  table.data .pop dt::after{content:""}
+  table.data td{padding-top:14px;padding-bottom:14px}
+  table.data td.ck{vertical-align:top}
+  table.data td.ck input{margin-top:2px}
+}
+
+/* Toast */
+.toast{position:fixed;right:24px;bottom:24px;z-index:30;max-width:420px;background:var(--field);color:var(--white);padding:14px 18px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);transform:translateY(20px);opacity:0;transition:all .25s var(--ease);pointer-events:none;--c:var(--cut-m);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.toast.on{transform:none;opacity:1}
+.toast b{color:var(--accent)}
+
+/* Abertura: entra em tela cheia */
+.start{position:fixed;inset:0;z-index:40;background:var(--field);color:var(--white);display:grid;grid-template-rows:auto 1fr auto;padding:28px clamp(24px,4vw,64px)}
+.start[hidden]{display:none}
+.start .top{display:flex;justify-content:space-between;align-items:center}
+.start .top .mark{color:var(--white)}
+.start .top a{font-size:15px;color:var(--green-100);text-decoration:none}
+.start .mid{align-self:center;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-items:end}
+.start .copy{grid-column:1/8}
+.start .plate{height:34px;font-size:20px;min-width:64px}
+.start h2{margin-top:28px;font:700 clamp(56px,6.6vw,108px)/.92 var(--display);text-transform:uppercase}
+.start .copy p{margin-top:24px;font-size:20px;color:var(--green-100);max-width:46ch}
+.start .go{display:flex;gap:20px;align-items:center;margin-top:36px;flex-wrap:wrap}
+.start .go button.link{all:unset;cursor:pointer;color:var(--green-100);font-size:16px;padding:8px 0;border-bottom:1px solid #2C5C47}
+.start .go button.link:hover,.start .go button.link:focus-visible{color:var(--accent);border-color:var(--accent)}
+.start figure{grid-column:9/13;aspect-ratio:4/5;overflow:hidden;--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.start figure img{width:100%;height:100%;object-fit:cover;animation:drift 30s var(--ease) infinite alternate}
+@keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.12) translate(-2%,-1%)}}
+.start .facts{display:flex;gap:56px;font-size:15px;color:var(--green-200)}
+.start .facts b{display:block;font:700 34px/1.1 var(--display);color:var(--white)}
+.start .facts small{display:block;margin-top:2px}
+.start .credit{margin-left:auto;align-self:end;font-size:13px;color:#7FA595;max-width:46ch;text-align:right}
+
+/* Botão secundário sem contorno: o chanfro cortava a borda */
+.view .btn.ghost{background:var(--active);color:var(--ink);box-shadow:none}
+.view .btn.ghost:hover{background:var(--green-100)}
+
+/* Notebooks (1280–1500): painel do caso mais estreito, barra de chance some */
+@media (max-width:1500px){
+  :root{--rail:360px}
+  .chance i{display:none}
+  .bar .note{display:none}
+}
+/* Telas médias: a barra lateral vira uma faixa de abas no topo */
+@media (max-width:1200px){
+  .bar .scope{display:none}
+  .bar .search input{width:220px}
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{flex-direction:row;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto}
+  .side .grp,.who{display:none}
+  .side a{flex:none;gap:8px}
+  .tour{margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:6px}
+  .tour h2{margin:0 6px 0 0;white-space:nowrap}
+  .tour ol{flex-direction:row;gap:4px}
+  .tour li::before{margin-top:0}
+  .tour li{position:relative}
+  .tour li button{position:absolute;inset:-4px;padding:0;margin:0}
+  .tour .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tour li button:focus-visible,.tour li button:hover{background:var(--warning-bg)}
+  .sheet{margin:0 8px 8px 8px}
+  .qtable,.case{max-height:calc(100vh - 330px)}
+  :root{--rail:340px}
+}
+/* Tablet: fila e caso empilhados, painéis em coluna única */
+@media (max-width:980px){
+  .queue{grid-template-columns:1fr}
+  .qtable{max-height:55vh}
+  .case{max-height:none}
+  .grid > .s8,.grid > .s4,.grid > .s7,.grid > .s5,.grid > .s6{grid-column:span 12}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis > div:nth-child(3){border-left:0}
+  .kpis > div:nth-child(n+3){border-top:1px solid var(--border)}
+  .batch{flex-wrap:wrap;gap:12px 24px}
+  .batch .acts{margin-left:0}
+}
+@media (max-width:820px){
+  body{overflow:auto}
+  .shell{display:block;height:auto}
+  .side{flex-direction:row;overflow-x:auto;padding:8px 12px}
+  .side .grp,.tour,.who{display:none}
+  .tabs{overflow-x:auto;max-width:100%}
+  .tabs button{flex:none}
+  .mun li{grid-template-columns:120px 1fr 44px 44px}
+  .bar{gap:12px}
+  .bar .mk{display:none}
+  .bar .sep{display:none}
+  .bar .prod{font-size:14px}
+  #fs span{display:none}
+  .titlerow .btn{width:100%}
+  .filters select{width:100%}
+  .linkbtn{margin-left:0}
+  .batch dl{flex-wrap:wrap;gap:12px 20px}
+  .side a{flex:none;gap:8px}
+  .sheet{margin:0;clip-path:none}
+  .bar .search{display:none}
+  .view{padding:20px 16px}
+  .titlerow{flex-direction:column;align-items:flex-start}
+  .bar{padding:0 16px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis > div:nth-child(3){border-left:0}
+  .kpis > div:nth-child(n+3){border-top:1px solid var(--border)}
+  .grid{display:block}
+  .grid > *{margin-top:var(--gap)}
+  .queue{display:block}
+  .case{max-height:none}
+  .qtable{max-height:60vh}
+  .case{margin-top:var(--gap)}
+  .start .mid{display:block}
+  .start figure{display:none}
+  .start .facts{gap:24px;flex-wrap:wrap}
+  .start .credit{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="top"><span class="mark"><i aria-hidden="true"></i>Linha Viva · Demos dos Desafios CEMIG</span><a href="../../">Voltar ao menu</a></div>
+  <div class="mid">
+    <div class="copy">
+      <span class="plate">D·12</span>
+      <h2 id="start-title">Regresso de seguradoras</h2>
+      <p>Sinistros e ações de seguradoras classificados pela chance de procedência, com proposta de acordo antes do juízo e um relatório das causas na rede.</p>
+      <div class="go">
+        <button class="btn on-dark" id="go-full" autofocus>Iniciar em tela cheia <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="link" id="go-win">Continuar na janela</button>
+      </div>
+    </div>
+    <figure><img src="../../assets/torres-de-transmissao-com-habitacoes-em-morros.jpg" alt="Torres de transmissão entre casas no bairro Betânia, Ipatinga" width="1920" height="1280"></figure>
+  </div>
+  <div class="facts" id="start-facts"></div>
+</div>
+
+<header class="bar">
+  <a class="mark" href="../../"><i aria-hidden="true"></i><span class="mk">Linha Viva</span></a>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="prod"><span class="plate">D·12</span>Regresso de seguradoras</span>
+  <span class="scope">Jurídico · contencioso de massa</span>
+  <label class="search"><span class="sr">Buscar sinistro, UC ou seguradora</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+    <input id="q" type="search" placeholder="Buscar sinistro, UC ou seguradora">
+  </label>
+  <span class="note">Dados fictícios</span>
+  <button id="fs" type="button"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg><span id="fs-label">Tela cheia</span></button>
+  <a class="tool" href="../../">Menu</a>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Seções">
+    <p class="grp">Regresso</p>
+    <a href="#painel" data-v="painel">Visão geral</a>
+    <a href="#fila" data-v="fila">Fila de sinistros <span id="nav-fila"></span></a>
+    <a href="#rede" data-v="rede">Causas na rede</a>
+    <div class="tour">
+      <h2>Roteiro da demo</h2>
+      <ol id="tour">
+        <li data-step="estoque"><button type="button"><span class="lbl">Ver o estoque e a economia</span></button></li>
+        <li data-step="vivo"><button type="button"><span class="lbl">Receber um sinistro pela API</span></button></li>
+        <li data-step="caso"><button type="button"><span class="lbl">Abrir um caso com acordo</span></button></li>
+        <li data-step="proposta"><button type="button"><span class="lbl">Ajustar e enviar a proposta</span></button></li>
+        <li data-step="lote"><button type="button"><span class="lbl">Enviar acordos em lote</span></button></li>
+        <li data-step="rede"><button type="button"><span class="lbl">Ver as causas na rede</span></button></li>
+      </ol>
+    </div>
+    <div class="who"><b aria-hidden="true">EC</b><div>Equipe de contencioso<span>Jurídico · Belo Horizonte</span></div></div>
+  </nav>
+
+  <div class="sheet" id="sheet">
+    <!-- Visão geral -->
+    <section class="view" id="v-painel" aria-labelledby="h-painel">
+      <div class="titlerow">
+        <div><h1 id="h-painel">Visão geral do regresso</h1><p id="painel-sub"></p></div>
+        <span class="fresh">Atualizado hoje às 09:40</span>
+      </div>
+      <dl class="kpis" id="kpis"></dl>
+      <div class="grid">
+        <div class="panel s8">
+          <header><div><h2>Novas ações por mês</h2><p class="sub">Ações de regresso ajuizadas, dezembro de 2025 a novembro de 2026 (novembro até o dia 27)</p></div></header>
+          <div id="ch-influxo"></div>
+        </div>
+        <div class="panel s4">
+          <header><div><h2>Recomendação para o estoque</h2><p class="sub" id="rec-sub"></p></div></header>
+          <div class="stack" id="rec-stack" role="img"></div>
+          <table class="legend" id="rec-legend"></table>
+          <p class="sub" id="rec-note" style="margin-top:16px;font-size:14px"></p>
+        </div>
+        <div class="panel s8">
+          <header><h2>Estoque por seguradora</h2><span class="sub">Valor atualizado das causas</span></header>
+          <table class="data" id="t-estoque"></table>
+        </div>
+        <div class="panel s4">
+          <header><div><h2>Fila extrajudicial</h2><p class="sub">Sinistros recebidos desde 2 de novembro</p></div><a href="#fila">Abrir fila</a></header>
+          <ul class="status-list" id="fila-resumo"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fila -->
+    <section class="view" id="v-fila" aria-labelledby="h-fila" hidden>
+      <div class="titlerow">
+        <div><h1 id="h-fila">Fila de sinistros</h1><p id="fila-sub"></p></div>
+        <button class="btn small ghost" id="btn-vivo" type="button">Simular sinistro recebido pela API</button>
+      </div>
+      <div class="filters">
+        <div class="tabs" role="tablist" aria-label="Recomendação" id="qtabs"></div>
+        <button class="linkbtn" id="sel-acordos" type="button">Selecionar acordos recomendados</button>
+        <label class="sr" for="sort">Ordenar</label>
+        <select id="sort"><option value="p">Maior chance de procedência</option><option value="valor">Maior valor pedido</option><option value="recente">Mais recentes</option></select>
+      </div>
+      <div class="batch" id="batch" hidden></div>
+      <div class="queue">
+        <div class="qtable" id="qtable"></div>
+        <aside class="case" id="case" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- Causas na rede -->
+    <section class="view" id="v-rede" aria-labelledby="h-rede" hidden>
+      <div class="titlerow">
+        <div><h1 id="h-rede">Causas na rede</h1><p id="rede-sub"></p></div>
+        <div style="display:flex;align-items:center;gap:16px"><span class="report-stamp" id="stamp"></span><button class="btn small" id="gen">Gerar relatório para a Distribuição</button></div>
+      </div>
+      <div class="grid" style="margin-top:0">
+        <div class="panel s6 mapwrap">
+          <header><div><h2>Mapa dos sinistros</h2><p class="sub">Área do círculo proporcional ao volume em 12 meses</p></div>
+            <div class="keyline"><span><i class="k-dot"></i>Sinistros</span><span><i class="k-ring"></i>30% ou mais sem registro</span></div></header>
+          <div id="mapa"></div>
+          <p class="map-cap" id="map-cap" aria-live="polite"></p>
+        </div>
+        <div class="panel s6">
+          <header><div><h2>Sinistros por município</h2><p class="sub">Sem registro: a defesa não consegue provar que não houve perturbação</p></div>
+            <div class="keyline"><span><i style="background:var(--brand)"></i>Com registro</span><span><i style="background:#C5CFCA"></i>Sem registro</span></div></header>
+          <ul class="mun" id="mun"></ul>
+        </div>
+        <div class="panel s12">
+          <header><div><h2>Alimentadores com mais sinistros</h2><p class="sub">O que a Distribuição pode fazer para reduzir o influxo</p></div></header>
+          <table class="data" id="t-alim"></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="charts.js"></script>
+<script src="data.js"></script>
+<script src="mapa-mg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

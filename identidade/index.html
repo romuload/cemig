@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha Viva · Identidade visual das demos dos Desafios CEMIG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Primitivos (do design system no Figma) */
+  --green-950:#002719; --green-900:#003D29; --green-800:#03522E; --green-700:#046A38;
+  --green-600:#008052; --green-400:#48B980; --green-200:#B7E5CB; --green-100:#DCF3E6;
+  --yellow-500:#F2A900; --neutral-900:#18251F; --neutral-600:#5F6B65; --neutral-300:#DCE4DF;
+  --neutral-50:#F5F7F6; --white:#FFFFFF;
+  --success:#16803C; --warning:#926000; --error:#B42318; --info:#175CD3;
+  --success-bg:#E8F5EC; --warning-bg:#FFF4D6; --error-bg:#FDECEA;
+
+  /* Papéis */
+  --ground:var(--neutral-50); --surface:var(--white); --ink:var(--neutral-900); --muted:var(--neutral-600);
+  --brand:var(--green-700); --field:var(--green-950); --accent:var(--yellow-500);
+
+  /* Tipo: uma família, duas larguras */
+  --display:"Barlow Condensed", "Arial Narrow", sans-serif;
+  --text:"Barlow", system-ui, sans-serif;
+  --s-display:clamp(84px, 10vw, 160px);
+  --s-title:clamp(36px, 3.6vw, 52px);
+  --s-statement:clamp(24px, 2.4vw, 34px);
+  --s-body:18px;
+  --s-note:16px;
+
+  /* O motivo: o chanfro da plaqueta, em três tamanhos */
+  --cut-s:8px; --cut-m:14px; --cut-l:40px;
+
+  --margin:clamp(20px, 3.2vw, 48px);
+  --gap-section:clamp(120px, 14vw, 200px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ground);color:var(--ink);font-family:var(--text);font-size:var(--s-body);line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+img{display:block;max-width:100%}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--ink)}
+
+.chamfer{clip-path:polygon(0 0,calc(100% - var(--c, var(--cut-m))) 0,100% var(--c, var(--cut-m)),100% 100%,0 100%)}
+.wrap{padding-inline:var(--margin)}
+
+/* Botões: um único formato, canto cortado */
+.btn{--c:var(--cut-m);white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 28px 0 24px;font:600 17px/1 var(--text);text-decoration:none;border:0;cursor:pointer;background:var(--brand);color:var(--white);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);transition:background .2s var(--ease),transform .15s var(--ease)}
+.btn:hover{background:var(--green-800)}
+.btn:active{transform:translateY(1px);background:var(--green-900)}
+.btn:focus-visible{outline:none;background:var(--accent);color:var(--ink)}
+.btn.on-dark{background:var(--accent);color:var(--ink)}
+.btn.on-dark:hover{background:#FFBE1A}
+.btn.on-dark:focus-visible{background:var(--white)}
+.btn[aria-disabled="true"]{background:var(--neutral-300);color:var(--muted);cursor:not-allowed}
+.btn .arrow{transition:transform .2s var(--ease)}
+.btn:hover .arrow{transform:translateX(3px)}
+
+/* ───────── Hero: pastas de processo ───────── */
+.hero{position:relative;min-height:100svh;background:var(--field);color:var(--white);overflow:hidden}
+.topbar{position:relative;z-index:6;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:24px var(--margin) 0}
+.mark{display:inline-flex;align-items:center;gap:12px;font:600 17px/1 var(--text);text-decoration:none;color:var(--white)}
+.mark i{--c:var(--cut-s);width:22px;height:22px;background:var(--accent);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.topbar .mark{grid-column:2}
+.topbar .link{justify-self:end;font-size:var(--s-note);font-weight:500;text-decoration:none;color:var(--green-100);padding:8px 0}
+.topbar .link:hover,.topbar .link:focus-visible{color:var(--accent);outline:none}
+.hero-copy{position:relative;z-index:6;text-align:center;padding:clamp(56px,8vh,96px) var(--margin) 0}
+.hero h1{font:700 var(--s-display)/.9 var(--display);letter-spacing:-.01em;text-transform:uppercase}
+.hero-copy p{max-width:46ch;margin:32px auto 0;font-size:20px;line-height:1.5;color:var(--green-100)}
+
+.folders{position:absolute;left:7%;right:7%;top:56%;bottom:0}
+.folder{--c:var(--cut-m);position:absolute;left:0;right:0;bottom:-40px;text-decoration:none;color:var(--white);transition:transform .35s var(--ease)}
+.folder .band{position:absolute;inset:0;background:var(--bg)}
+.folder .tab{position:absolute;top:-40px;left:var(--x);height:41px;padding:0 40px 0 20px;display:flex;align-items:center;font:600 17px/1 var(--text);background:var(--bg);color:var(--fg,var(--white));clip-path:polygon(0 0,calc(100% - 28px) 0,100% 100%,0 100%)}
+.folder:not(.front):hover,.folder:not(.front):focus-visible{transform:translateY(-10px);outline:none}
+.folder:not(.front):focus-visible .tab{background:var(--accent);color:var(--ink)}
+.folder.f1{top:0;--bg:var(--green-800);--x:3%}
+.folder.f2{top:60px;--bg:var(--green-700);--x:23%}
+.folder.f3{top:120px;--bg:var(--green-600);--x:43%}
+.folder.f4{top:180px;--bg:var(--accent);--fg:var(--ink);--x:63%}
+.folder.front{top:240px;--bg:var(--ground);--fg:var(--ink);--x:80%;color:var(--ink)}
+.folder.front .inner{position:relative;padding:32px;display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px}
+.folder.front .inner p{font-size:var(--s-note);color:var(--muted);max-width:44ch}
+
+/* ───────── Declaração ───────── */
+.statement{padding:var(--gap-section) var(--margin) 0;display:flex;justify-content:center}
+.statement p{max-width:30ch;text-align:center;font:500 var(--s-statement)/1.3 var(--text);letter-spacing:-.01em}
+.inl{display:inline-block;height:.9em;width:1.35em;vertical-align:-.12em;margin:0 .14em;overflow:hidden;--c:.28em;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.inl img{width:100%;height:100%;object-fit:cover}
+
+/* ───────── Motivo ───────── */
+section{scroll-margin-top:24px}
+.motif{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding-top:var(--gap-section);padding-right:var(--margin);align-items:center}
+.motif figure{grid-column:1/6;height:78svh;min-height:520px;margin-left:-12%;overflow:hidden;--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.motif figure img{width:100%;height:100%;object-fit:cover;object-position:78% 40%;filter:grayscale(1) contrast(1.05);transform:scale(1.06);animation:drift 24s var(--ease) infinite alternate}
+@keyframes drift{to{transform:scale(1.14) translate(-2%,-1%)}}
+.motif .copy{grid-column:7/13}
+h2{font:700 var(--s-title)/1 var(--display);letter-spacing:-.005em}
+.motif .lede{margin-top:20px;max-width:52ch}
+.points{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px 40px;list-style:none}
+.points h3{font:600 17px/1.3 var(--text);display:flex;align-items:baseline;gap:10px}
+.points h3::before{content:"";flex:none;width:.72em;height:.72em;background:var(--dot);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.points li:nth-child(3n+1){--dot:var(--brand)}
+.points li:nth-child(3n+2){--dot:var(--accent)}
+.points li:nth-child(3n+3){--dot:var(--green-400)}
+.points p{margin-top:6px;font-size:var(--s-note);line-height:1.5;color:var(--muted)}
+
+/* ───────── Cor ───────── */
+.colour{padding:var(--gap-section) var(--margin) 0;overflow:hidden}
+.colour-stage{position:relative;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-items:center}
+.swatches{grid-column:1/5;list-style:none}
+.swatches li+li{margin-top:2px}
+.swatches .head{font:700 clamp(28px,2.9vw,44px)/1.15 var(--display);color:var(--muted)}
+.swatches button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:16px;font:700 clamp(28px,2.9vw,44px)/1.15 var(--display);color:var(--muted);transition:color .2s var(--ease)}
+.swatches button small{font:500 var(--s-note)/1 var(--text);color:var(--muted)}
+.swatches button[aria-pressed="true"]{color:var(--ink)}
+.swatches button[aria-pressed="true"]::before{content:"";width:.5em;height:.5em;align-self:center;background:var(--accent);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.swatches button:hover{color:var(--ink)}
+.swatches button:focus-visible{color:var(--ink);background:var(--warning-bg)}
+.block{grid-column:5/10;grid-row:1;position:relative;align-self:center;aspect-ratio:1/1;max-height:78vh;justify-self:center;width:100%;max-width:640px;background:var(--sw,var(--brand));--c:calc(var(--cut-l)*2.2);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);transition:background .3s var(--ease)}
+.block figure{position:absolute;left:14%;right:14%;top:-1px;bottom:16%;overflow:hidden;--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.block figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s var(--ease)}
+.block figure img.on{opacity:1}
+.block .chip{position:absolute;left:14%;bottom:5%;font:600 var(--s-note)/1.2 var(--text);color:var(--chip,var(--white))}
+.fact{grid-column:10/13;grid-row:1;align-self:end;padding-bottom:6%;font-size:var(--s-note);line-height:1.5}
+.fact strong{display:block;font:700 28px/1.1 var(--display);margin-bottom:6px}
+.ratio{margin-top:64px;display:grid;grid-template-columns:60fr 25fr 12fr 3fr;gap:4px;height:72px}
+.ratio div{display:flex;align-items:flex-end;padding:10px 12px;font:500 var(--s-note)/1.2 var(--text)}
+.ratio-caption{margin-top:16px;font-size:var(--s-note);color:var(--muted)}
+
+/* ───────── Tipografia ───────── */
+.type{padding:var(--gap-section) var(--margin) 0;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-items:end}
+.type .specimen{grid-column:1/6;background:var(--field);color:var(--white);padding:40px;--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);min-height:560px;display:flex;flex-direction:column;justify-content:space-between}
+.type .specimen .aa{font:700 clamp(160px,17vw,280px)/.8 var(--display);letter-spacing:-.02em}
+.type .specimen .aa span{color:var(--accent)}
+.type .specimen p{font-size:var(--s-note);color:var(--green-100);max-width:36ch}
+.type .scale{grid-column:7/13}
+.type .scale p.lede{margin-top:20px;max-width:52ch}
+.scale ol{list-style:none;margin-top:48px}
+.scale li{display:grid;grid-template-columns:140px 1fr;gap:24px;align-items:baseline;padding:14px 0}
+.scale .meta{font-size:var(--s-note);color:var(--muted)}
+.scale .s1{font:700 72px/1 var(--display);text-transform:uppercase}
+.scale .s2{font:700 48px/1 var(--display)}
+.scale .s3{font:500 30px/1.25 var(--text)}
+.scale .s4{font:400 18px/1.55 var(--text)}
+.scale .s5{font:500 15px/1.5 var(--text);color:var(--muted)}
+
+/* ───────── Interface ───────── */
+.interface{margin-top:var(--gap-section);background:var(--green-100);padding:clamp(80px,9vw,128px) var(--margin)}
+.interface-head{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-items:end}
+.interface-head h2{grid-column:1/6}
+.interface-head .rules{grid-column:7/13;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;list-style:none}
+.interface-head .rules b{display:block;font-weight:600;font-size:17px}
+.interface-head .rules span{font-size:var(--s-note);color:var(--muted);line-height:1.5}
+.app{margin-top:56px;background:var(--surface);--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);display:grid;grid-template-columns:232px 1fr;min-height:600px;font-size:15px}
+.app nav{background:var(--field);color:var(--green-100);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.app nav .prod{display:flex;align-items:center;gap:10px;color:var(--white);font-weight:600;font-size:15px;margin-bottom:24px;padding:0 8px}
+.plate{--c:var(--cut-s);display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;padding:0 10px 0 8px;font:700 15px/1 var(--display);letter-spacing:.02em;background:var(--accent);color:var(--ink);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.app nav a{display:flex;justify-content:space-between;padding:9px 8px;text-decoration:none;font-size:15px;color:var(--green-200)}
+.app nav a[aria-current]{background:var(--green-900);color:var(--white)}
+.app nav a:hover{color:var(--white)}
+.app nav a span{color:var(--green-400)}
+.app main{padding:28px 32px;min-width:0}
+.app .titlerow{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.app .titlerow h3{font:600 24px/1.2 var(--text)}
+.app .titlerow p{color:var(--muted);margin-top:4px}
+.app .btn{min-height:40px;font-size:15px;padding:0 20px 0 16px;--c:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px;border-top:1px solid var(--neutral-300);border-bottom:1px solid var(--neutral-300)} /* taste-skill-ignore: data-ui */
+.kpis div{padding:18px 20px 18px 0}
+.kpis div+div{padding-left:20px;border-left:1px solid var(--neutral-300)} /* taste-skill-ignore: data-ui */
+.kpis dt{font-size:13px;color:var(--muted)}
+.kpis dd{font:700 34px/1.1 var(--display);margin-top:4px}
+.kpis dd small{font:500 13px/1 var(--text);color:var(--muted);margin-left:6px}
+.kpis .hi dd{color:var(--brand)}
+table{width:100%;border-collapse:collapse;margin-top:24px}
+th{font-weight:500;font-size:13px;color:var(--muted);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--neutral-300)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid #EDF1EE;vertical-align:middle}
+td.num,th.num{text-align:right}
+.prob{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.prob i{display:block;width:72px;height:6px;background:var(--neutral-300);position:relative}
+.prob i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--brand)}
+.prob.hi i::after{background:var(--error)}
+.tag{display:inline-block;padding:3px 8px;font-size:13px;font-weight:500}
+.tag.ok{background:var(--success-bg);color:var(--success)}
+.tag.warn{background:var(--warning-bg);color:var(--warning)}
+.tag.bad{background:var(--error-bg);color:var(--error)}
+.app .src{margin-top:16px;font-size:13px;color:var(--muted)}
+
+/* ───────── Menu de demos (índice com prévia) ───────── */
+.menu{padding:var(--gap-section) var(--margin) 0;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
+.menu-head{grid-column:1/13;display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:40px}
+.menu-head p{font-size:16px;color:var(--muted)}
+.index{grid-column:1/8;list-style:none}
+.index li{display:block}
+.row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:56px 1fr auto;gap:20px;align-items:center;padding:14px 16px 14px 0;transition:opacity .24s var(--ease),background .2s var(--ease)}
+.row .thumb{width:56px;height:56px;overflow:hidden;--c:var(--cut-s);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.row .thumb img{width:100%;height:100%;object-fit:cover}
+.row .name{font:600 18px/1.3 var(--text)}
+.row .area{display:block;font:400 var(--s-note)/1.4 var(--text);color:var(--muted)}
+.row .right{text-align:right;font-size:var(--s-note);color:var(--muted)}
+.row .right b{display:block;font:700 22px/1.1 var(--display);color:var(--ink)}
+.row .status{color:var(--warning);font-weight:500}
+.index:hover .row,.index:focus-within .row{opacity:.55}
+.index .row:hover,.index .row:focus-visible,.index .row[aria-selected="true"]{opacity:1}
+.row:focus-visible{background:var(--warning-bg);outline:none}
+.row[aria-selected="true"] .name{color:var(--brand)}
+.preview{grid-column:8/13;position:sticky;top:24px;align-self:start;margin-top:4px}
+.preview .frame{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--field);--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.preview .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .24s var(--ease),transform .6s var(--ease)}
+.preview .frame img.on{opacity:1;transform:scale(1)}
+.preview .frame .num{position:absolute;left:24px;bottom:20px;font:700 clamp(96px,9vw,150px)/.8 var(--display);color:var(--white);mix-blend-mode:normal}
+.preview .frame .scrim{position:absolute;inset:auto 0 0 0;height:45%;background:rgba(0,39,25,.55)}
+.preview h3{margin-top:24px;font:700 32px/1.05 var(--display)}
+.preview p{margin-top:10px;font-size:16px;max-width:46ch}
+.preview .meta{display:flex;gap:24px;margin-top:16px;font-size:var(--s-note);color:var(--muted)}
+.preview .meta b{display:block;color:var(--ink);font-size:17px}
+.preview .btn{margin-top:24px}
+
+/* ───────── Rodapé: a marca construída ───────── */
+footer{margin-top:120px;background:var(--field);color:var(--green-100);padding:clamp(64px,7vw,96px) var(--margin) 32px}
+.build{display:block;width:100%;height:auto}
+.foot{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;margin-top:56px;font-size:var(--s-note)}
+.foot .col{grid-column:span 2}
+.foot .col b{display:block;color:var(--white);font-weight:600;margin-bottom:8px}
+.foot .col a{display:block;text-decoration:none;padding:3px 0}
+.foot .col a:hover,.foot .col a:focus-visible{color:var(--accent);outline:none}
+.foot .contact{grid-column:9/13}
+.credits{margin-top:48px;font-size:13px;line-height:1.6;color:var(--green-200);max-width:120ch}
+.credits a{color:var(--green-100)}
+.last{margin-top:32px;display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:var(--s-note)}
+
+/* Entradas */
+.rise{opacity:1}
+.js .rise{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0) * 75ms)}
+.js .rise.in{opacity:1;transform:none}
+.js .folder{transform:translateY(120px);opacity:0;transition:transform .9s var(--ease),opacity .6s var(--ease);transition-delay:calc(var(--i) * 90ms)}
+.js.ready .folder{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+  .js .rise,.js .folder{opacity:1;transform:none}
+}
+
+/* ───────── Telefone ───────── */
+@media (max-width:900px){
+  .topbar{display:flex;justify-content:space-between}
+  .hero h1{font-size:15vw;line-height:.92}
+  .hero-copy{padding-top:72px}
+  .hero-copy p{font-size:18px}
+  .folders{left:0;right:0;top:auto;height:52svh;min-height:420px}
+  .folder.f1{top:0;--x:4%}.folder.f2{top:52px;--x:38%}.folder.f3{top:104px;--x:8%}.folder.f4{top:156px;--x:44%}.folder.front{top:208px;--x:58%}
+  .folder .tab{font-size:15px;height:33px;top:-32px;padding:0 32px 0 14px}
+  .folder.front .inner{padding:24px var(--margin)}
+  .folder.front .btn{width:100%;justify-content:center}
+  .statement{padding-top:96px;justify-content:flex-start}
+  .statement p{text-align:left;font-size:24px}
+  .motif{display:block;padding-left:0}
+  .motif figure{width:82vw;height:60svh;min-height:0;margin-left:-6vw}
+  .motif .copy{padding:48px 0 0 var(--margin)}
+  .points{grid-template-columns:1fr;gap:28px}
+  .colour-stage{display:flex;flex-direction:column;min-height:0;gap:32px}
+  .block{order:1;width:100%;max-width:none}
+  .swatches{order:2;display:flex;flex-wrap:wrap;gap:6px 20px}
+  .swatches .head{display:none}
+  .swatches button{font-size:26px;white-space:nowrap}
+  .swatches button small{display:none}
+  .fact{order:3;margin:0}
+  .ratio{height:auto;grid-template-columns:1fr}
+  .ratio div{min-height:44px}
+  .type{display:block}
+  .type .specimen{min-height:360px;margin-bottom:56px}
+  .scale li{display:flex;flex-direction:column-reverse;gap:6px}
+  .scale .s1{font-size:52px}
+  .interface-head{display:block}
+  .interface-head .rules{grid-template-columns:1fr;margin-top:32px}
+  .app{grid-template-columns:1fr}
+  .app nav{display:none}
+  .app main{padding:20px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis div:nth-child(3){padding-left:0;border-left:0;border-top:1px solid var(--neutral-300)} /* taste-skill-ignore: data-ui */
+  .kpis div:nth-child(4){border-top:1px solid var(--neutral-300)} /* taste-skill-ignore: data-ui */
+  .tablewrap{overflow-x:auto}
+  table{min-width:640px}
+  .menu{display:block}
+  .menu-head{flex-direction:column;gap:8px}
+  .preview{display:none}
+  .row{grid-template-columns:52px 1fr;row-gap:4px;align-items:start}
+  .row .right{grid-column:2;text-align:left}
+  .row .right b{display:inline;margin-right:8px;font-size:18px}
+
+  .foot{grid-template-columns:1fr 1fr;row-gap:32px}
+  .foot .col{grid-column:span 1}
+  .foot .contact{grid-column:1/3}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="hero" id="topo">
+  <div class="topbar">
+    <a class="mark" href="#topo"><i aria-hidden="true"></i>Demos · Desafios CEMIG</a>
+    <a class="link" href="#menu">Menu de demos</a>
+  </div>
+  <div class="hero-copy">
+    <h1>Linha Viva</h1>
+    <p>Identidade visual das demonstrações para os treze desafios de inovação da CEMIG, em proposta para validação.</p>
+  </div>
+  <nav class="folders" aria-label="Seções da identidade">
+    <a class="folder f1" href="#motivo" style="--i:0"><span class="band"></span><span class="tab">Motivo</span></a>
+    <a class="folder f2" href="#cor" style="--i:1"><span class="band"></span><span class="tab">Cor</span></a>
+    <a class="folder f3" href="#tipografia" style="--i:2"><span class="band"></span><span class="tab">Tipografia</span></a>
+    <a class="folder f4" href="#interface" style="--i:3"><span class="band"></span><span class="tab">Interface</span></a>
+    <div class="folder front" style="--i:4"><span class="band"></span><span class="tab">Menu de demos</span>
+      <div class="inner">
+        <a class="btn" href="#menu">Ver o menu de demos <span class="arrow" aria-hidden="true">→</span></a>
+        <p>Cada pasta abre uma parte do sistema. A da frente leva ao menu que vai abrir as demos em tela cheia.</p>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="statement">
+    <p class="rise">Treze desafios, um painel: a rede <span class="inl"><img src="../assets/torres-de-transmissao-com-habitacoes-em-morros.jpg" alt="" width="1920" height="1280"></span> de Minas, a água <span class="inl"><img src="../assets/represa-de-tres-marias-novembro-de-2014.jpg" alt="" width="1920" height="1080"></span> das turbinas e o painel <span class="inl"><img src="../assets/presidente-joao-goulart-inaugura-duas-turbinas-na.png" alt="" width="1280" height="1301" style="object-position:85% 30%;filter:grayscale(1)"></span> onde se decide.</p>
+  </div>
+
+  <section class="motif" id="motivo" aria-labelledby="h-motivo">
+    <figure class="rise"><img src="../assets/presidente-joao-goulart-inaugura-duas-turbinas-na.png" alt="Painel de instrumentos da Usina de Três Marias, Minas Gerais, no início dos anos 1960" width="1280" height="1301" loading="lazy"></figure>
+    <div class="copy">
+      <h2 id="h-motivo" class="rise">O canto da plaqueta</h2>
+      <p class="lede rise" style="--i:1">Postes, transformadores e painéis de usina carregam uma placa de identificação com o canto cortado. Esse chanfro de 45° é a única forma do sistema: aparece em três tamanhos e substitui todo canto arredondado.</p>
+      <ul class="points">
+        <li class="rise" style="--i:2"><h3>Botões</h3><p>A ação principal tem um canto cortado no alto, à direita. Nunca arredondado.</p></li>
+        <li class="rise" style="--i:3"><h3>Plaqueta de desafio</h3><p>Cada demo leva seu número numa placa amarela, como um ativo em campo.</p></li>
+        <li class="rise" style="--i:4"><h3>Fotografias</h3><p>Toda imagem é recortada pelo mesmo chanfro, em tons reais de Minas.</p></li>
+        <li class="rise" style="--i:5"><h3>Abas e pastas</h3><p>Módulos e seções abrem como pastas de processo, com a aba inclinada.</p></li>
+        <li class="rise" style="--i:6"><h3>Foco do teclado</h3><p>O elemento em foco ganha o fundo amarelo 130. Nada de contorno azul.</p></li>
+        <li class="rise" style="--i:7"><h3>Três tamanhos</h3><p>O chanfro mede 8, 14 ou 40 px. Tabelas, campos e painéis ficam retos.</p></li>
+        <li class="rise" style="--i:8"><h3>Marcadores de mapa</h3><p>Ocorrências e ativos no mapa usam a plaqueta de 8 px na cor do status.</p></li>
+        <li class="rise" style="--i:9"><h3>Progresso</h3><p>A barra de carregamento preenche uma plaqueta da esquerda para a direita.</p></li>
+        <li class="rise" style="--i:10"><h3>Selo da tela</h3><p>O canto superior direito de cada tela cheia é cortado: é a assinatura.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="colour" id="cor" aria-labelledby="h-cor">
+    <div class="colour-stage">
+      <ul class="swatches" aria-label="Cores do sistema">
+        <li><h2 class="head" id="h-cor">Cinco cores</h2></li>
+        <li><button aria-pressed="true" data-sw="#046A38" data-chip="#FFFFFF" data-img="0" data-name="Verde 349" data-hex="#046A38 · Pantone 349 C" data-role="Marca e ação principal. 12% da tela, sempre no que se clica." data-contrast="Contraste com branco: 6,9:1">Verde 349 <small>ação</small></button></li>
+        <li><button aria-pressed="false" data-sw="#002719" data-chip="#FFFFFF" data-img="1" data-name="Verde profundo" data-hex="#002719 · Green 950" data-role="Campos escuros: abertura, navegação lateral e rodapé." data-contrast="Contraste com branco: 15,6:1">Verde profundo <small>campo</small></button></li>
+        <li><button aria-pressed="false" data-sw="#F2A900" data-chip="#18251F" data-img="2" data-name="Amarelo 130" data-hex="#F2A900 · Pantone 130 C" data-role="Destaque raro: plaqueta, foco e o único número que importa. 3%." data-contrast="Só sobre verde profundo ou com texto grafite (8,9:1)">Amarelo 130 <small>destaque</small></button></li>
+        <li><button aria-pressed="false" data-sw="#DCE4DF" data-chip="#18251F" data-img="3" data-name="Névoa" data-hex="#F5F7F6 · fundo / #DCE4DF · divisória" data-role="Fundo de trabalho, 60% da tela. Superfícies brancas por cima." data-contrast="Texto grafite sobre névoa: 15,1:1">Névoa <small>fundo</small></button></li>
+        <li><button aria-pressed="false" data-sw="#18251F" data-chip="#FFFFFF" data-img="4" data-name="Grafite" data-hex="#18251F · Neutral 900" data-role="Todo texto corrido. Cinza #5F6B65 só para notas secundárias." data-contrast="Sobre branco: 16,2:1">Grafite <small>texto</small></button></li>
+      </ul>
+      <div class="block" aria-hidden="true">
+        <figure>
+          <img class="on" src="../assets/torres-de-transmissao-com-habitacoes-em-morros.jpg" alt="" width="1920" height="1280" loading="lazy">
+          <img src="../assets/presidente-joao-goulart-inaugura-duas-turbinas-na.png" alt="" width="1280" height="1301" loading="lazy" style="object-position:85% 30%;filter:grayscale(1)">
+          <img src="../assets/acaiaca-brazil-1324808256.jpg" alt="" width="1920" height="1277" loading="lazy">
+          <img src="../assets/represa-de-tres-marias-novembro-de-2014.jpg" alt="" width="1920" height="1080" loading="lazy">
+          <img src="../assets/subestacao-flickr-henrique-vicente.jpg" alt="" width="1920" height="1440" loading="lazy">
+        </figure>
+        <span class="chip" id="chip">Torres de transmissão, Ipatinga</span>
+      </div>
+      <div class="fact" aria-live="polite" id="fact"><strong>Verde 349</strong>#046A38 · Pantone 349 C<br>Marca e ação principal. 12% da tela, sempre no que se clica.<br><span style="color:var(--muted)">Contraste com branco: 6,9:1</span></div>
+    </div>
+    <div class="ratio" role="img" aria-label="Proporção de uso: 60% fundo, 25% superfícies, 12% ações, 3% destaque">
+      <div style="background:#E9EEEB">60% fundo névoa</div>
+      <div style="background:var(--white)">25% superfícies</div>
+      <div style="background:var(--brand);color:var(--white)">12% ação</div>
+      <div style="background:var(--accent)"></div>
+    </div>
+    <p class="ratio-caption">Proporção herdada do arquivo no Figma: 60 de fundo, 25 de superfície, 12 de ação e 3 de amarelo. O amarelo nunca vira fundo de seção dentro das demos.</p>
+  </section>
+
+  <section class="type" id="tipografia" aria-labelledby="h-tipo">
+    <div class="specimen rise">
+      <div class="aa" aria-hidden="true">Aa<span>12</span></div>
+      <p>Barlow Condensed para títulos e números grandes; Barlow para texto e interface. Uma família só, com algarismos tabulares nas tabelas.</p>
+    </div>
+    <div class="scale">
+      <h2 id="h-tipo" class="rise">Barlow, em duas larguras</h2>
+      <p class="lede rise" style="--i:1">O arquivo original pedia Barlow com Roboto. A proposta troca Roboto pela própria Barlow: os terminais retos combinam com o chanfro e a tela fica com uma voz só.</p>
+      <ol>
+        <li class="rise" style="--i:2"><span class="meta">Abertura · 160</span><span class="s1">Linha Viva</span></li>
+        <li class="rise" style="--i:3"><span class="meta">Título · 48</span><span class="s2">Fila de sinistros</span></li>
+        <li class="rise" style="--i:4"><span class="meta">Declaração · 30</span><span class="s3">R$ 100 milhões em 5.000 ações</span></li>
+        <li class="rise" style="--i:5"><span class="meta">Texto · 18</span><span class="s4">A seguradora envia o sinistro e a plataforma cruza com as ocorrências da rede.</span></li>
+        <li class="rise" style="--i:6"><span class="meta">Nota · 15</span><span class="s5">Atualizado às 09:40 com dados fictícios.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="interface" id="interface" aria-labelledby="h-int">
+    <div class="interface-head">
+      <h2 id="h-int" class="rise">A tela de trabalho</h2>
+      <ul class="rules">
+        <li class="rise" style="--i:1"><b>Cor no dado</b><span>A moldura é neutra. Verde e vermelho só aparecem no que muda a decisão.</span></li>
+        <li class="rise" style="--i:2"><b>Números como tipo</b><span>Indicadores sem ícones nem cartões coloridos: o número grande basta.</span></li>
+        <li class="rise" style="--i:3"><b>Linhas só na tabela</b><span>Fios de 1 px separam linhas e colunas de dados, e nada mais.</span></li>
+      </ul>
+    </div>
+    <div class="app rise" data-ui role="img" aria-label="Prévia da tela da demo do Desafio 12 com dados fictícios">
+      <nav aria-hidden="true">
+        <div class="prod"><span class="plate">D·12</span>Regresso</div>
+        <a aria-current="page">Fila de sinistros <span>148</span></a>
+        <a>Propostas de acordo <span>61</span></a>
+        <a>Ações em juízo <span>4.812</span></a>
+        <a>Causas na rede</a>
+        <a>Seguradoras</a>
+      </nav>
+      <main>
+        <div class="titlerow">
+          <div><h3>Fila de sinistros</h3><p>Sexta, 27 de novembro · 148 sinistros aguardando triagem</p></div>
+          <span class="btn" aria-hidden="true">Propor acordo em lote</span>
+        </div>
+        <dl class="kpis">
+          <div><dt>Aguardando triagem</dt><dd>148</dd></div>
+          <div class="hi"><dt>Acordo recomendado</dt><dd>61<small>41%</small></dd></div>
+          <div><dt>Valor pedido na fila</dt><dd>R$ 2,31 mi</dd></div>
+          <div><dt>Sem registro de ocorrência</dt><dd>37<small>defesa fraca</small></dd></div>
+        </dl>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>Sinistro</th><th>Seguradora</th><th>Equipamento</th><th>Rede no dia</th><th class="num">Valor pedido</th><th class="num">Chance de procedência</th><th>Recomendação</th></tr></thead>
+          <tbody>
+            <tr><td>SIN-48213</td><td>Seguradora Alfa</td><td>Geladeira e roteador</td><td>Religamento às 14:52</td><td class="num">R$ 4.380,00</td><td class="num"><span class="prob hi" style="--p:82%">82% <i></i></span></td><td><span class="tag bad">Acordo</span></td></tr>
+            <tr><td>SIN-48207</td><td>Seguradora Beta</td><td>Ar-condicionado</td><td>Sem ocorrência</td><td class="num">R$ 6.120,00</td><td class="num"><span class="prob" style="--p:18%">18% <i></i></span></td><td><span class="tag ok">Contestar</span></td></tr>
+            <tr><td>SIN-48199</td><td>Seguradora Alfa</td><td>Bomba d'água</td><td>Descarga atmosférica</td><td class="num">R$ 2.940,00</td><td class="num"><span class="prob" style="--p:54%">54% <i></i></span></td><td><span class="tag warn">Revisar</span></td></tr>
+            <tr><td>SIN-48190</td><td>Seguradora Gama</td><td>Televisor</td><td>Sem registro no período</td><td class="num">R$ 3.150,00</td><td class="num"><span class="prob hi" style="--p:71%">71% <i></i></span></td><td><span class="tag bad">Acordo</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="src">Dados fictícios para demonstração. Nenhum nome, valor ou processo é real.</p>
+      </main>
+    </div>
+  </section>
+
+  <section class="menu" id="menu" aria-labelledby="h-menu">
+    <div class="menu-head">
+      <h2 id="h-menu">Menu de demos</h2>
+      <p>13 desafios do Anexo II · cada demo abre em outra aba, em tela cheia</p>
+    </div>
+    <ul class="index" id="index" role="listbox" aria-label="Desafios"></ul>
+    <aside class="preview" aria-live="polite">
+      <div class="frame">
+        <img data-k="torres" src="../assets/torres-de-transmissao-com-habitacoes-em-morros.jpg" alt="" width="1920" height="1280" loading="lazy">
+        <img data-k="painel" src="../assets/presidente-joao-goulart-inaugura-duas-turbinas-na.png" alt="" width="1280" height="1301" loading="lazy" style="object-position:80% 30%;filter:grayscale(1)">
+        <img data-k="represa" src="../assets/represa-de-tres-marias-novembro-de-2014.jpg" alt="" width="1920" height="1080" loading="lazy">
+        <img data-k="fios" src="../assets/acaiaca-brazil-1324808256.jpg" alt="" width="1920" height="1277" loading="lazy">
+        <img data-k="sub" src="../assets/subestacao-flickr-henrique-vicente.jpg" alt="" width="1920" height="1440" loading="lazy">
+        <img data-k="petro" src="../assets/torres-de-transmissao-em-petrolina.jpg" alt="" width="1920" height="2560" loading="lazy">
+        <span class="scrim"></span>
+        <span class="num" id="pv-num">12</span>
+      </div>
+      <h3 id="pv-title"></h3>
+      <p id="pv-desc"></p>
+      <div class="meta"><span>Área<b id="pv-area"></b></span><span>Teto<b id="pv-teto"></b></span><span>Situação<b id="pv-status"></b></span></div>
+      <a class="btn" id="pv-btn" href="#" aria-disabled="true">Abrir demo</a>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <svg class="build" viewBox="0 0 1400 320" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Linha Viva"><g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="128" fill="#002719"><polygon points="0.0,0.0 126.0,0.0 144.0,18.0 144.0,320 0.0,320" fill="#F2A900"/><text x="72.0" y="118.0" text-anchor="middle">L</text><polygon points="150.0,70.4 275.9,70.4 293.9,88.4 293.9,320 150.0,320" fill="#48B980"/><text x="221.9" y="188.4" text-anchor="middle">I</text><polygon points="299.9,38.4 425.9,38.4 443.9,56.4 443.9,320 299.9,320" fill="#B7E5CB"/><text x="371.9" y="156.4" text-anchor="middle">N</text><polygon points="449.9,108.8 575.8,108.8 593.8,126.8 593.8,320 449.9,320" fill="#48B980"/><text x="521.9" y="226.8" text-anchor="middle">H</text><polygon points="599.8,19.2 725.8,19.2 743.8,37.2 743.8,320 599.8,320" fill="#DCF3E6"/><text x="671.8" y="137.2" text-anchor="middle">A</text><polygon points="806.2,89.6 932.1,89.6 950.1,107.6 950.1,320 806.2,320" fill="#B7E5CB"/><text x="878.1" y="207.6" text-anchor="middle">V</text><polygon points="956.1,32.0 1082.1,32.0 1100.1,50.0 1100.1,320 956.1,320" fill="#DCF3E6"/><text x="1028.1" y="150.0" text-anchor="middle">I</text><polygon points="1106.1,121.6 1232.0,121.6 1250.0,139.6 1250.0,320 1106.1,320" fill="#48B980"/><text x="1178.1" y="239.6" text-anchor="middle">V</text><polygon points="1256.0,51.2 1382.0,51.2 1400.0,69.2 1400.0,320 1256.0,320" fill="#F2A900"/><text x="1328.0" y="169.2" text-anchor="middle">A</text></g></svg>
+  <div class="foot">
+    <div class="col"><b>Sistema</b><a href="#motivo">Motivo</a><a href="#cor">Cor</a><a href="#tipografia">Tipografia</a><a href="#interface">Interface</a></div>
+    <div class="col"><b>Demos</b><a href="#menu">Menu de demos</a><a href="#menu">Desafio 12 · Regresso</a></div>
+    <div class="col"><b>Fontes</b><a href="https://fonts.google.com/specimen/Barlow">Barlow</a><a href="https://fonts.google.com/specimen/Barlow+Condensed">Barlow Condensed</a></div>
+    <div class="contact"><b style="color:var(--white);font-weight:600">Proposta não oficial</b><p>Identidade conceitual para as demos do Anexo II. Cores baseadas no Pantone 349 C e 130 C; uso da marca CEMIG depende de validação.</p></div>
+  </div>
+  <p class="credits">Fotografias: <a href="https://commons.wikimedia.org/w/index.php?curid=163753145">“Torres de transmissão com habitações em morros ao fundo no B. Betânia, Ipatinga MG”</a>, HVL, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Represa_de_Tr%C3%AAs_Marias,_novembro_de_2014.jpg">“Represa de Três Marias, novembro de 2014”</a>, Sudhertzen, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=92013672">“Subestação”</a>, Henrique Pinto, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/wiki/File:Acaiaca,_Brazil_(1324808256).jpg">“Acaiaca, Brazil”</a>, Benjamin Thompson, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Presidente_Jo%C3%A3o_Goulart_inaugura_duas_turbinas_na_Usina_Hidrel%C3%A9trica_de_Tr%C3%AAs_Marias_(MG).tiff">“Presidente João Goulart inaugura duas turbinas na Usina Hidrelétrica de Três Marias (MG)”</a>, domínio público; <a href="https://commons.wikimedia.org/w/index.php?curid=50919534">“Torres de transmissão em Petrolina”</a>, ricardobc, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Todas via Wikimedia Commons.</p>
+  <div class="last"><span>Linha Viva · v0.1 · novembro de 2026</span><a class="btn on-dark" href="#topo">Voltar ao topo</a></div>
+</footer>
+
+<script>
+const DESAFIOS = [
+  {n:1,t:"Compensações DRP/DRC rastreáveis",a:"Distribuição",teto:"R$ 1,6 mi",img:"torres",d:"Ligar obras e manutenções aos clientes compensados para encerrar pagamentos indevidos."},
+  {n:2,t:"Manutenção sob condição nas usinas",a:"Geração e Transmissão",teto:"R$ 1,6 mi",img:"painel",d:"Ler tendências de óleo, temperatura e pressão antes do alarme e do trip."},
+  {n:3,t:"Perfis de recarga de veículos elétricos",a:"Distribuição",teto:"R$ 1,6 mi",img:"fios",d:"Mapear como e quando se carrega, para redimensionar padrões e circuitos."},
+  {n:4,t:"Triagem de ligações ao COD",a:"Distribuição",teto:"R$ 1 mi",img:"sub",d:"Atender, classificar e priorizar chamadas para liberar os operadores da rede."},
+  {n:5,t:"Tempo estimado de restabelecimento",a:"Distribuição",teto:"R$ 1 mi",img:"torres",d:"Calcular e atualizar a previsão de volta da energia, como exige a REN 1.137."},
+  {n:6,t:"Curvas de carga para o ADMS",a:"Distribuição",teto:"R$ 1,6 mi",img:"sub",d:"Tratar e padronizar medições para o estimador de estado convergir."},
+  {n:7,t:"Agrupamento de manutenções",a:"Distribuição",teto:"R$ 1,6 mi",img:"petro",d:"Juntar serviços no mesmo desligamento: hoje só 1,7% das manobras acoplam."},
+  {n:8,t:"Testes de efetividade SOx",a:"Auditoria Interna",teto:"R$ 1,6 mi",img:"painel",d:"Ler evidências e executar os testes dos mais de 700 controles com IA."},
+  {n:9,t:"Estudos ambientais mais rápidos",a:"Meio Ambiente",teto:"R$ 1 mi",img:"represa",d:"Reduzir os 210 dias de elaboração com redação e checagem assistidas."},
+  {n:10,t:"Equipes guiadas pelo clima",a:"Distribuição",teto:"R$ 1 mi",img:"fios",d:"Prever a demanda dos próximos 7 dias e realocar equipes antes da chuva."},
+  {n:11,t:"Volumetria de Unidades de Serviço",a:"Compras",teto:"R$ 1,6 mi",img:"petro",d:"Estimar a quantidade de US por contrato, região e tipo de serviço."},
+  {n:12,t:"Ações de regresso de seguradoras",a:"Jurídico",teto:"R$ 1,6 mi",img:"torres",d:"Classificar 5.000 ações e propor acordos antes do juízo, cruzando com a rede.",status:"Em construção"},
+  {n:13,t:"Riscos fundiários no traçado",a:"Jurídico",teto:"R$ 1,6 mi",img:"represa",d:"Antecipar matrículas, ônus e litígios antes de escolher o traçado da linha."}
+];
+const IMG = {torres:"torres-de-transmissao-com-habitacoes-em-morros.jpg",painel:"presidente-joao-goulart-inaugura-duas-turbinas-na.png",represa:"represa-de-tres-marias-novembro-de-2014.jpg",fios:"acaiaca-brazil-1324808256.jpg",sub:"subestacao-flickr-henrique-vicente.jpg",petro:"torres-de-transmissao-em-petrolina.jpg"};
+
+const ul = document.getElementById('index');
+ul.innerHTML = DESAFIOS.map(d => `
+  <li><button class="row" role="option" aria-selected="${d.n===12}" data-n="${d.n}">
+    <span class="thumb"><img src="../assets/${IMG[d.img]}" alt="" loading="lazy"${d.img==='painel'?' style="object-position:85% 30%;filter:grayscale(1)"':''}></span>
+    <span><span class="name">${d.t}</span><span class="area">Desafio ${d.n} · ${d.a}</span></span>
+    <span class="right"><b>${d.teto}</b><span class="${d.status?'status':''}">${d.status||'Planejado'}</span></span>
+  </button></li>`).join('');
+
+const $ = id => document.getElementById(id);
+function show(n){
+  const d = DESAFIOS.find(x => x.n === n);
+  document.querySelectorAll('.preview .frame img').forEach(i => i.classList.toggle('on', i.dataset.k === d.img));
+  $('pv-num').textContent = d.n; $('pv-title').textContent = d.t; $('pv-desc').textContent = d.d;
+  $('pv-area').textContent = d.a; $('pv-teto').textContent = d.teto; $('pv-status').textContent = d.status || 'Planejado';
+  $('pv-btn').textContent = d.status ? 'Abrir demo (em breve)' : 'Demo ainda não disponível';
+}
+let selected = 12;
+ul.addEventListener('mouseover', e => { const b = e.target.closest('.row'); if (b) show(+b.dataset.n); });
+ul.addEventListener('mouseleave', () => show(selected));
+ul.addEventListener('focusin', e => { const b = e.target.closest('.row'); if (b) show(+b.dataset.n); });
+ul.addEventListener('click', e => {
+  const b = e.target.closest('.row'); if (!b) return;
+  selected = +b.dataset.n;
+  ul.querySelectorAll('.row').forEach(r => r.setAttribute('aria-selected', r === b));
+  show(selected);
+});
+$('pv-btn').addEventListener('click', e => e.preventDefault());
+show(12);
+
+/* Cores */
+const sw = document.querySelectorAll('.swatches button');
+const chips = ['Torres de transmissão, Ipatinga','Painel da Usina de Três Marias','Canários na fiação, Acaiaca','Represa de Três Marias','Subestação'];
+sw.forEach(b => b.addEventListener('click', () => {
+  sw.forEach(x => x.setAttribute('aria-pressed', x === b));
+  const blk = document.querySelector('.block');
+  blk.style.setProperty('--sw', b.dataset.sw);
+  document.querySelectorAll('.block figure img').forEach((im, i) => im.classList.toggle('on', i === +b.dataset.img));
+  $('chip').textContent = chips[+b.dataset.img]; $('chip').style.color = b.dataset.chip;
+  $('fact').innerHTML = `<strong>${b.dataset.name}</strong>${b.dataset.hex}<br>${b.dataset.role}<br><span style="color:var(--muted)">${b.dataset.contrast}</span>`;
+}));
+
+/* Entradas */
+requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.add('ready'), 60));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll('.rise').forEach(el => io.observe(el));
+setTimeout(() => document.querySelectorAll('.rise').forEach(el => el.classList.add('in')), 4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D·05 Previsão de restabelecimento · Linha Viva</title>
+<link rel="stylesheet" href="../../shared/linha-viva.css">
+<link rel="stylesheet" href="../../shared/demo.css">
+<style>
+.clock{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.clock b{font:700 24px/1 var(--display)}
+.clock span{font-size:13px;color:var(--muted)}
+
+/* Etapas */
+.pill.e0{background:#EDF0EE;color:#33403A}
+.pill.e1,.pill.e2{background:var(--info-bg);color:#123F8F}
+.pill.e3,.pill.e4{background:var(--success-bg);color:#0E5A2A}
+.pill.e5{background:var(--brand);color:var(--white)}
+.prev b{font-weight:600}
+.prev small{display:block;font-size:13px;color:var(--muted)}
+
+/* Painel: mapa ocupa duas linhas à esquerda */
+.g-map{grid-column:span 5;grid-row:span 2}
+.g-r{grid-column:span 7}
+#mapa svg{display:block;width:100%;height:auto;max-height:640px}
+#mapa .mun{fill:var(--green-50);stroke:var(--green-200);stroke-width:2}
+#mapa .mun.storm{fill:#E9EEEB}
+#mapa .lbl{font:600 24px var(--text);fill:var(--ink);paint-order:stroke;stroke:var(--white);stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+#mapa circle{cursor:pointer;transition:fill-opacity .2s}
+#mapa circle.c0{fill:var(--white);stroke:var(--brand);stroke-width:3}
+#mapa circle.c1{fill:var(--brand);fill-opacity:.72;stroke:var(--white);stroke-width:2}
+#mapa circle.nova{stroke:var(--accent);stroke-width:5}
+#mapa circle:hover,#mapa circle:focus-visible,#mapa circle.hi{outline:none;stroke:var(--accent);stroke-width:6}
+.k-open{border-radius:50%;box-shadow:inset 0 0 0 2px var(--brand)}
+.k-full{border-radius:50%;background:var(--brand)}
+
+/* Caso: previsão, etapas, fatores, histórico, aviso */
+.ter{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ter b{font:700 52px/1 var(--display)}
+.ter span{font-size:15px;color:var(--muted)}
+.band{position:relative;height:8px;background:var(--rule);margin:14px 0 6px}
+.band span{position:absolute;top:0;bottom:0;background:var(--green-200)}
+.band i{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--brand);margin-left:-1px}
+.band-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.steps{list-style:none;display:flex;flex-direction:column;gap:6px}
+.steps li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.steps li::before{content:"";width:12px;height:12px;box-shadow:inset 0 0 0 1.5px var(--neutral-400);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.steps li.ok{color:var(--ink)}
+.steps li.ok::before{background:var(--brand);box-shadow:none}
+.steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur::before{background:var(--accent);box-shadow:none}
+.steps time{font-size:13px;color:var(--muted);font-weight:400}
+.fx{list-style:none;display:flex;flex-direction:column;gap:8px}
+.fx li{display:grid;grid-template-columns:1fr 90px 56px;gap:10px;align-items:center;font-size:14px}
+.fx i{display:block;height:6px;background:var(--brand)}
+.fx .z{background:var(--rule)}
+.fx .v{text-align:right;color:var(--muted);font-size:13px}
+.hist{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.hist li{display:grid;grid-template-columns:52px 1fr auto;gap:10px}
+.hist time{color:var(--muted)}
+.hist .d{font-size:13px;color:var(--muted);text-align:right}
+.hist .d.up{color:var(--error)}
+.hist .d.dn{color:var(--success)}
+.msg{background:var(--raised);border:1px solid var(--border);padding:14px 16px;font-size:15px;line-height:1.5}
+.msg small{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+.case .btn{width:100%}
+.done-box{padding:12px 14px;background:var(--success-bg);color:#0E4A24;font-size:14px}
+
+/* Precisão */
+.cmp{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:4px}
+.cmp li{display:grid;grid-template-columns:120px 1fr 70px;gap:12px;align-items:center;font-size:14px}
+.cmp i{display:block;height:12px;background:#C5CFCA}
+.cmp li.m i{background:var(--brand)}
+.cmp b{text-align:right;font:700 22px/1 var(--display)}
+.note-p{margin-top:16px;font-size:14px;color:var(--muted);line-height:1.5}
+
+@media (max-width:1200px){ .g-map{grid-column:span 12;grid-row:auto} .g-r{grid-column:span 12} #mapa svg{max-height:520px} }
+@media (max-width:980px){ .g-map,.g-r{grid-column:span 12} }
+@media (max-width:820px){ .ter b{font-size:44px} .cmp li{grid-template-columns:90px 1fr 56px} }
+</style>
+</head>
+<body>
+
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="top"><span class="mark"><i aria-hidden="true"></i>Linha Viva · Demos dos Desafios CEMIG</span><a href="../../">Voltar ao menu</a></div>
+  <div class="mid">
+    <div class="copy">
+      <span class="plate">D·05</span>
+      <h2 id="start-title">Previsão de restabelecimento</h2>
+      <p>Cada ocorrência ganha uma previsão de volta da energia, recalculada a cada passo da equipe e enviada aos clientes afetados, como pede a REN 1.137/2025.</p>
+      <div class="go">
+        <button class="btn on-dark" id="go-full" autofocus>Iniciar em tela cheia <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="link" id="go-win">Continuar na janela</button>
+      </div>
+    </div>
+    <figure><img src="../../assets/relampago-entre-nuvens.png" alt="Relâmpago entre nuvens sobre prédios à noite" width="1920" height="1440"></figure>
+  </div>
+  <div class="facts" id="start-facts"></div>
+</div>
+
+<header class="bar">
+  <a class="mark" href="../../"><i aria-hidden="true"></i><span class="mk">Linha Viva</span></a>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="prod"><span class="plate">D·05</span>Previsão de restabelecimento</span>
+  <span class="scope">Distribuição · centro de operação</span>
+  <label class="search"><span class="sr">Buscar ocorrência, bairro ou alimentador</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+    <input id="q" type="search" placeholder="Buscar ocorrência, bairro ou alimentador">
+  </label>
+  <span class="note">Dados fictícios</span>
+  <button id="fs" type="button"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg><span id="fs-label">Tela cheia</span></button>
+  <a class="tool" href="../../">Menu</a>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Seções">
+    <p class="grp">Restabelecimento</p>
+    <a href="#agora" data-v="agora">Temporal agora</a>
+    <a href="#ocorrencias" data-v="ocorrencias">Ocorrências <span id="nav-oc"></span></a>
+    <a href="#precisao" data-v="precisao">Precisão da previsão</a>
+    <div class="tour">
+      <h2>Roteiro da demo</h2>
+      <ol id="tour">
+        <li data-step="agora"><button type="button"><span class="lbl">Ver o temporal agora</span></button></li>
+        <li data-step="caso"><button type="button"><span class="lbl">Abrir a maior ocorrência</span></button></li>
+        <li data-step="avancar"><button type="button"><span class="lbl">Avançar o atendimento</span></button></li>
+        <li data-step="celula"><button type="button"><span class="lbl">Simular uma nova célula de tempestade</span></button></li>
+        <li data-step="precisao"><button type="button"><span class="lbl">Ver a precisão da previsão</span></button></li>
+      </ol>
+    </div>
+    <div class="who"><b aria-hidden="true">CO</b><div>Centro de operação<span>Região Metropolitana</span></div></div>
+  </nav>
+
+  <div class="sheet" id="sheet">
+    <!-- Temporal agora -->
+    <section class="view" id="v-agora" aria-labelledby="h-agora">
+      <div class="titlerow">
+        <div><h1 id="h-agora">Temporal na Grande BH</h1><p id="agora-sub"></p></div>
+        <div class="clock"><span>Agora</span><b id="clock"></b><button class="btn small ghost" id="cell" type="button">Simular nova célula de tempestade</button></div>
+      </div>
+      <dl class="kpis" id="kpis"></dl>
+      <div class="grid">
+        <div class="panel g-map">
+          <header><div><h2>Ocorrências abertas</h2><p class="sub">Círculo proporcional aos clientes sem energia</p></div>
+            <div class="keyline"><span><i class="k-open"></i>Aguardando equipe</span><span><i class="k-full"></i>Em atendimento</span></div></header>
+          <div id="mapa"></div>
+          <p class="map-cap" id="map-cap" aria-live="polite"></p>
+        </div>
+        <div class="panel g-r">
+          <header><div><h2>Clientes sem energia</h2><p class="sub">Desde as 15:30; depois de agora, a soma das previsões abertas</p></div></header>
+          <div id="ch-curva"></div>
+        </div>
+        <div class="panel g-r">
+          <header><div><h2>Por município</h2><p class="sub">A última previsão de cada município é a que os clientes de lá vão esperar mais</p></div></header>
+          <table class="data" id="t-mun"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ocorrências -->
+    <section class="view" id="v-ocorrencias" aria-labelledby="h-oc" hidden>
+      <div class="titlerow">
+        <div><h1 id="h-oc">Ocorrências</h1><p id="oc-sub"></p></div>
+        <div class="clock"><span>Agora</span><b id="clock2"></b></div>
+      </div>
+      <div class="filters">
+        <div class="tabs" role="tablist" aria-label="Etapa" id="qtabs"></div>
+        <label class="sr" for="sort">Ordenar</label>
+        <select id="sort" style="margin-left:auto"><option value="cli">Mais clientes</option><option value="fim">Previsão mais distante</option><option value="ini">Mais recentes</option></select>
+      </div>
+      <div class="queue">
+        <div class="qtable" id="qtable"></div>
+        <aside class="case" id="case" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- Precisão -->
+    <section class="view" id="v-precisao" aria-labelledby="h-pr" hidden>
+      <div class="titlerow">
+        <div><h1 id="h-pr">Precisão da previsão</h1><p id="pr-sub"></p></div>
+        <span class="fresh">Teste com ocorrências de junho a novembro</span>
+      </div>
+      <dl class="kpis" id="pr-kpis"></dl>
+      <div class="grid">
+        <div class="panel s7">
+          <header><div><h2>Erro médio por mês</h2><p class="sub">Minutos entre a previsão informada e a volta real da energia; a linha tracejada é a estimativa manual de hoje</p></div></header>
+          <div id="ch-erro"></div>
+        </div>
+        <div class="panel s5">
+          <header><div><h2>Manual contra modelo</h2><p class="sub">Erro médio, em minutos</p></div></header>
+          <ul class="cmp" id="cmp"></ul>
+          <p class="note-p" id="cmp-note"></p>
+        </div>
+        <div class="panel s12">
+          <header><div><h2>Por tipo de defeito</h2><p class="sub">Onde a previsão ainda erra mais: defeitos longos e raros</p></div></header>
+          <table class="data" id="t-tipo"></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../../shared/demo.js"></script>
+<script src="../../shared/charts.js"></script>
+<script src="mapa-rmbh.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

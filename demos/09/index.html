@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D·09 Estudos ambientais · Linha Viva</title>
+<link rel="stylesheet" href="../../shared/linha-viva.css">
+<link rel="stylesheet" href="../../shared/demo.css">
+<style>
+/* Situação dos prazos */
+.pill.prazo{background:var(--success-bg);color:#0E5A2A}
+.pill.atencao{background:var(--warning-bg);color:#6B4700}
+.pill.atrasa{background:var(--error-bg);color:#8A1B12}
+.pill.imune{background:var(--warning-bg);color:#6B4700}
+.pill.ameacada{background:var(--error-bg);color:#8A1B12}
+.pill.comum{background:#EDF0EE;color:#33403A}
+.pill.revisar{background:var(--warning-bg);color:#6B4700}
+.folga.neg{color:var(--error);font-weight:600}
+.folga.low{color:var(--warning);font-weight:600}
+.openlink{all:unset;cursor:pointer;color:var(--brand);font-weight:600;font-size:14px;margin-left:8px;white-space:nowrap}
+.openlink:hover{text-decoration:underline;text-underline-offset:3px}
+.openlink:focus-visible{background:var(--warning-bg)}
+tr.principal td{background:var(--green-50)}
+
+/* Onde o tempo é ganho: duas barras por etapa */
+.stages{list-style:none;display:flex;flex-direction:column;gap:16px}
+.stages li{display:grid;grid-template-columns:200px 1fr;gap:6px 16px;align-items:center;font-size:14px}
+.stages .lbl{grid-row:span 2}
+.stages .lbl small{display:block;color:var(--muted);font-size:13px}
+.stages .b{display:flex;align-items:center;gap:10px}
+.stages .b i{display:block;height:10px;background:#C5CFCA}
+.stages .b.a i{background:var(--brand)}
+.stages .b span{font-size:13px;color:var(--muted);white-space:nowrap}
+.stages .b.a span{color:var(--ink);font-weight:600}
+.stages-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;padding-top:14px;border-top:1px solid var(--rule);font-size:15px}
+.stages-total b{font:700 28px/1 var(--display);color:var(--brand)}
+.risk-list{list-style:none}
+.risk-list li{padding:12px 0;border-top:1px solid var(--rule);font-size:14px}
+.risk-list li:first-child{border-top:0;padding-top:0}
+.risk-list b{display:block;font-size:15px}
+.risk-list .why{color:var(--muted);margin-top:2px}
+
+/* Estudo: alerta de traçado, sumário, documento e trilho */
+.notice{display:flex;align-items:center;gap:20px;padding:14px 18px;background:var(--warning-bg);margin-bottom:var(--gap)}
+.notice p{flex:1;font-size:15px;color:#4A3300}
+.notice p b{color:var(--ink)}
+.notice.ok{background:var(--success-bg)}
+.notice.ok p{color:#0E4A24}
+.notice .linkbtn{margin-left:0}
+.studio{display:grid;grid-template-columns:220px 1fr 360px;gap:var(--gap);align-items:start}
+.outline{list-style:none;position:sticky;top:0}
+.outline li a{display:flex;align-items:flex-start;gap:10px;padding:7px 8px;font-size:14px;line-height:1.35;text-decoration:none;color:var(--ink)}
+.outline li a:hover{background:var(--active)}
+.outline li a:focus-visible{outline:none;background:var(--warning-bg)}
+.outline li a::before{content:"";flex:none;width:10px;height:10px;margin-top:4px;background:var(--brand);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.outline li.chg a::before{background:var(--accent)}
+.outline li.pend a::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--neutral-400)}
+.outline small{display:block;font-size:13px;color:var(--muted)}
+.doc{border:1px solid var(--border);padding:28px 32px;max-height:calc(100vh - 300px);overflow:auto}
+.doc section + section{margin-top:28px}
+.doc h3{font:700 20px/1.2 var(--display);margin-bottom:8px}
+.doc p{font-size:16px;line-height:1.65;max-width:68ch}
+.doc p + p{margin-top:10px}
+.doc mark{background:transparent;color:inherit;box-shadow:inset 0 -2px 0 var(--green-200);cursor:help}
+.doc mark.chg{background:var(--warning-bg);box-shadow:inset 0 -2px 0 var(--accent);animation:chg 2.4s var(--ease)}
+@keyframes chg{from{background:var(--accent)}}
+.doc .src{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+.rail{display:flex;flex-direction:column;gap:var(--gap)}
+.rail .panel h3{font:600 15px/1.3 var(--text);margin-bottom:10px}
+.delta{font-size:13px;margin-left:6px}
+.delta.good{color:var(--success)}
+.delta.bad{color:var(--error)}
+.delta.neu{color:var(--muted)}
+.tr-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.tr-head b{font:700 28px/1 var(--display)}
+.tr-bar{height:6px;background:var(--rule);margin-bottom:14px;position:relative}
+.tr-bar span{position:absolute;inset:0 auto 0 0;background:var(--brand);transition:width .5s var(--ease)}
+.checklist{list-style:none;display:flex;flex-direction:column;gap:10px}
+.checklist li{display:grid;grid-template-columns:16px 1fr;gap:10px;font-size:14px;line-height:1.4}
+.checklist li::before{content:"";width:12px;height:12px;margin-top:4px;background:var(--brand);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.checklist li.pend::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--warning)}
+.checklist li.na::before{background:#C5CFCA}
+.checklist small{display:block;color:var(--muted);font-size:13px}
+.checklist li.pend small{color:var(--warning)}
+.checklist .linkbtn{margin:4px 0 0;font-size:13px}
+.rail .btn{width:100%}
+
+/* Processamento ao vivo */
+.run{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.run li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.run li::before{content:"";flex:none;width:12px;height:12px;box-shadow:inset 0 0 0 1.5px var(--neutral-400);clip-path:polygon(0 0,62% 0,100% 38%,100% 100%,0 100%)}
+.run li.on{color:var(--ink)}
+.run li.on::before{background:var(--accent);box-shadow:none;animation:spot 1s infinite}
+.run li.ok{color:var(--ink)}
+.run li.ok::before{background:var(--brand);box-shadow:none}
+
+/* Inventário: fotos de campo */
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.photo figure{aspect-ratio:4/3;overflow:hidden;--c:var(--cut-m);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);background:var(--rule);position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;transition:filter .6s var(--ease)}
+.photo.wait img{filter:grayscale(1) brightness(.85)}
+.photo .scan{position:absolute;inset:0;background:rgba(242,169,0,.25);transform:translateY(-100%)}
+.photo.scanning .scan{animation:scan 1s var(--ease)}
+@keyframes scan{to{transform:translateY(100%)}}
+.photo p{margin-top:8px;font-size:14px;line-height:1.4}
+.photo p i{font-style:italic}
+.photo .meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:4px;font-size:13px;color:var(--muted)}
+.photos-cap{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.5}
+td i.sci{font-style:italic}
+.fito{display:flex;gap:2px;height:16px;margin:8px 0 16px}
+.fito span{display:block;height:100%}
+
+@media (max-width:1500px){ .studio{grid-template-columns:200px 1fr 320px} }
+@media (max-width:1200px){
+  .studio{grid-template-columns:1fr 320px}
+  .outline{display:none}
+  .doc{max-height:calc(100vh - 340px)}
+}
+@media (max-width:980px){
+  .studio{grid-template-columns:1fr}
+  .doc{max-height:none}
+  .stages li{grid-template-columns:150px 1fr}
+}
+@media (max-width:820px){
+  .notice{flex-direction:column;align-items:flex-start;gap:10px}
+  .doc{padding:20px}
+  .photos{grid-template-columns:1fr}
+  .stages li{grid-template-columns:1fr}
+  .stages .lbl{grid-row:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="top"><span class="mark"><i aria-hidden="true"></i>Linha Viva · Demos dos Desafios CEMIG</span><a href="../../">Voltar ao menu</a></div>
+  <div class="mid">
+    <div class="copy">
+      <span class="plate">D·09</span>
+      <h2 id="start-title">Estudos ambientais</h2>
+      <p>Estudos de intervenção ambiental redigidos a partir dos dados de campo, conferidos com o termo de referência e atualizados na hora quando o traçado muda.</p>
+      <div class="go">
+        <button class="btn on-dark" id="go-full" autofocus>Iniciar em tela cheia <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="link" id="go-win">Continuar na janela</button>
+      </div>
+    </div>
+    <figure><img src="../../assets/ipe-amarelo-de-peixoto.jpg" alt="Ipê-amarelo florido em área aberta" width="1920" height="1398"></figure>
+  </div>
+  <div class="facts" id="start-facts"></div>
+</div>
+
+<header class="bar">
+  <a class="mark" href="../../"><i aria-hidden="true"></i><span class="mk">Linha Viva</span></a>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="prod"><span class="plate">D·09</span>Estudos ambientais</span>
+  <span class="scope">Meio Ambiente · intervenção ambiental</span>
+  <label class="search"><span class="sr">Buscar estudo ou município</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+    <input id="q" type="search" placeholder="Buscar estudo ou município">
+  </label>
+  <span class="note">Dados fictícios</span>
+  <button id="fs" type="button"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg><span id="fs-label">Tela cheia</span></button>
+  <a class="tool" href="../../">Menu</a>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Seções">
+    <p class="grp">Estudos</p>
+    <a href="#carteira" data-v="carteira">Carteira <span id="nav-risco"></span></a>
+    <a href="#estudo" data-v="estudo">Estudo em redação</a>
+    <a href="#inventario" data-v="inventario">Inventário florestal</a>
+    <div class="tour">
+      <h2>Roteiro da demo</h2>
+      <ol id="tour">
+        <li data-step="carteira"><button type="button"><span class="lbl">Ver os prazos da carteira</span></button></li>
+        <li data-step="tracado"><button type="button"><span class="lbl">Aplicar a nova variante do traçado</span></button></li>
+        <li data-step="tr"><button type="button"><span class="lbl">Fechar o termo de referência</span></button></li>
+        <li data-step="fotos"><button type="button"><span class="lbl">Classificar as fotos de campo</span></button></li>
+        <li data-step="protegidas"><button type="button"><span class="lbl">Conferir as espécies protegidas</span></button></li>
+      </ol>
+    </div>
+    <div class="who"><b aria-hidden="true">MA</b><div>Gestão ambiental<span>Expansão da distribuição</span></div></div>
+  </nav>
+
+  <div class="sheet" id="sheet">
+    <!-- Carteira -->
+    <section class="view" id="v-carteira" aria-labelledby="h-carteira">
+      <div class="titlerow">
+        <div><h1 id="h-carteira">Carteira de estudos ambientais</h1><p id="carteira-sub"></p></div>
+        <span class="fresh">Atualizado hoje às 09:40</span>
+      </div>
+      <dl class="kpis" id="kpis"></dl>
+      <div class="grid">
+        <div class="panel s7">
+          <header><div><h2>Onde o tempo é ganho</h2><p class="sub">Dias por etapa: linha de base do desafio contra o estudo feito com o assistente</p></div>
+            <div class="keyline"><span><i style="background:#C5CFCA"></i>Antes</span><span><i style="background:var(--brand)"></i>Com o assistente</span></div></header>
+          <ul class="stages" id="stages"></ul>
+          <div class="stages-total" id="stages-total"></div>
+        </div>
+        <div class="panel s5">
+          <header><div><h2>Precisam de atenção</h2><p class="sub">Folga de menos de 15 dias até o prazo interno, mesmo com o assistente</p></div></header>
+          <ul class="risk-list" id="risks"></ul>
+        </div>
+        <div class="panel s12">
+          <header><div><h2>Prazos da carteira</h2><p class="sub" id="prazos-sub"></p></div></header>
+          <table class="data" id="t-estudos"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Estudo -->
+    <section class="view" id="v-estudo" aria-labelledby="h-estudo" hidden>
+      <div class="titlerow">
+        <div><h1 id="h-estudo">LD 138 kV Araguari – Uberlândia 9</h1><p id="estudo-sub"></p></div>
+        <span class="fresh" id="estudo-fresh">Rascunho salvo às 09:38</span>
+      </div>
+      <div class="notice" id="notice"></div>
+      <div class="studio">
+        <ol class="outline" id="outline" aria-label="Seções do estudo"></ol>
+        <article class="doc" id="doc" aria-live="polite"></article>
+        <aside class="rail">
+          <div class="panel"><h3>Números do traçado</h3><dl class="kv" id="nums"></dl></div>
+          <div class="panel" id="tr-panel">
+            <div class="tr-head"><h3 style="margin:0">Termo de referência</h3><b id="tr-pct"></b></div>
+            <div class="tr-bar"><span id="tr-bar"></span></div>
+            <ul class="checklist" id="checklist"></ul>
+          </div>
+          <button class="btn" id="sign" type="button" disabled>Assinar e gerar para protocolo</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Inventário -->
+    <section class="view" id="v-inventario" aria-labelledby="h-inv" hidden>
+      <div class="titlerow">
+        <div><h1 id="h-inv">Inventário florestal</h1><p id="inv-sub"></p></div>
+        <span class="fresh">Planilha de campo importada em 24/11</span>
+      </div>
+      <dl class="kpis" id="inv-kpis"></dl>
+      <div class="grid">
+        <div class="panel s7">
+          <header><div><h2>Espécies inventariadas</h2><p class="sub">Situação legal conferida com a lista estadual de imunes de corte e a lista nacional de ameaçadas</p></div></header>
+          <table class="data" id="t-especies"></table>
+        </div>
+        <div class="panel s5" id="fotos-panel">
+          <header><div><h2>Fotos de campo</h2><p class="sub" id="fotos-sub"></p></div><button class="btn small" id="classify" type="button">Classificar fotos</button></header>
+          <div class="photos" id="photos"></div>
+          <p class="photos-cap">Fotos ilustrativas via Wikimedia Commons: “Pequizeiro em Caetité 3”, André Koehne, CC BY-SA 4.0; “Ipê Amarelo de Peixoto”, James Deann, CC BY-SA 4.0; “Flor do pequizeiro”, Alexandre Marino, CC BY-SA 2.0; “Machaerium amplum”, DiogoKanouté, CC BY-SA 4.0.</p>
+        </div>
+        <div class="panel s12">
+          <header><div><h2>Área de supressão por fitofisionomia</h2><p class="sub" id="fito-sub"></p></div></header>
+          <div class="fito" id="fito" role="img"></div>
+          <table class="legend" id="fito-legend"></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../../shared/demo.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu de demos · Desafios CEMIG</title>
+<link rel="stylesheet" href="shared/linha-viva.css">
+<style>
+:root{--margin:clamp(20px,3.2vw,48px)}
+body{font-size:18px;line-height:1.55}
+
+.head{background:var(--field);color:var(--white);padding:0 var(--margin);position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding:24px 0}
+.top .mark{color:var(--white)}
+.top nav{display:flex;gap:28px}
+.top nav a{font-size:15px;font-weight:500;text-decoration:none;color:var(--green-100);padding:6px 0}
+.top nav a:hover,.top nav a:focus-visible{color:var(--accent);outline:none}
+.intro{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-items:end;padding:clamp(40px,7vh,88px) 0 clamp(72px,9vh,104px)}
+.intro h1{grid-column:1/9;font:700 clamp(56px,6.4vw,104px)/.92 var(--display);text-transform:uppercase;letter-spacing:-.005em}
+.intro p{grid-column:9/13;font-size:18px;color:var(--green-100);max-width:38ch}
+
+/* Abas de pasta: filtram o menu */
+.tabs{position:absolute;left:var(--margin);right:var(--margin);bottom:0;display:flex;gap:6px;align-items:flex-end}
+.tabs button{all:unset;cursor:pointer;height:44px;padding:0 44px 0 20px;display:flex;align-items:center;gap:10px;font:600 16px/1 var(--text);color:var(--white);background:var(--tab,var(--green-800));clip-path:polygon(0 0,calc(100% - 28px) 0,100% 100%,0 100%);transition:transform .2s var(--ease),background .2s var(--ease)}
+.tabs button span{font-weight:500;color:var(--green-200)}
+.tabs button:nth-child(2){--tab:var(--green-700)}
+.tabs button:nth-child(3){--tab:var(--green-600)}
+.tabs button:nth-child(4){--tab:#00704A}
+.tabs button:hover{transform:translateY(-4px)}
+.tabs button[aria-selected="true"]{background:var(--ground);color:var(--ink);transform:none}
+.tabs button[aria-selected="true"] span{color:var(--muted)}
+.tabs button:focus-visible{background:var(--accent);color:var(--ink)}
+.tabs button:focus-visible span{color:var(--ink)}
+
+main{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr;align-items:start;column-gap:24px;padding:48px var(--margin) 0;min-height:640px}
+.list-h{grid-column:1/8;font:700 28px/1.1 var(--display);margin-bottom:16px}
+.index{grid-column:1/8;list-style:none}
+.row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;padding:12px 16px 12px 0;transition:background .2s var(--ease)}
+.thumb{width:64px;height:64px;overflow:hidden;--c:var(--cut-s);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.row .name{display:block;font:600 18px/1.3 var(--text)}
+.row .area{display:block;font-size:16px;color:var(--muted)}
+.row .right{text-align:right;font-size:15px;color:var(--muted)}
+.row .right b{display:block;font:700 22px/1.1 var(--display);color:var(--ink)}
+.row .live{color:var(--brand);font-weight:600}
+.row:hover{background:var(--green-50)}
+.row:focus-visible{background:var(--warning-bg);outline:none}
+.row[aria-selected="true"]{background:var(--green-100)}
+.row[aria-selected="true"] .name{color:var(--brand)}
+.index .empty{padding:24px 0;color:var(--muted)}
+
+.preview{grid-column:8/13;grid-row:1/3;position:sticky;top:24px;align-self:start}
+.frame{position:relative;aspect-ratio:5/4;overflow:hidden;background:var(--field);--c:var(--cut-l);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .24s var(--ease),transform .6s var(--ease)}
+.frame img.on{opacity:1;transform:none}
+.frame .scrim{position:absolute;inset:auto 0 0 0;height:46%;background:rgba(0,39,25,.6)}
+.frame .num{position:absolute;left:24px;bottom:18px;font:700 clamp(96px,9vw,148px)/.8 var(--display);color:var(--white)}
+.frame .plate{position:absolute;right:24px;bottom:24px}
+.preview h2{margin-top:24px;font:700 34px/1.05 var(--display)}
+.preview p{margin-top:10px;font-size:17px;max-width:46ch}
+.meta{display:flex;gap:28px;margin-top:18px;font-size:15px;color:var(--muted)}
+.meta b{display:block;color:var(--ink);font-size:17px}
+.actions{display:flex;align-items:center;gap:20px;margin-top:28px;flex-wrap:wrap}
+.actions small{font-size:15px;color:var(--muted);max-width:30ch;line-height:1.45}
+
+footer{margin-top:120px;background:var(--field);color:var(--green-100);padding:56px var(--margin) 32px;font-size:15px}
+.f-grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
+.f-grid .name{grid-column:1/5;font:700 40px/1 var(--display);color:var(--white);text-transform:uppercase}
+.f-grid p{grid-column:5/10;max-width:60ch}
+.f-grid nav{grid-column:10/13;display:flex;flex-direction:column;gap:6px}
+.f-grid nav a{text-decoration:none}
+.f-grid nav a:hover,.f-grid nav a:focus-visible{color:var(--accent);outline:none}
+.credits{margin-top:40px;font-size:15px;line-height:1.6;color:var(--green-200);max-width:75ch}
+
+.js .rise{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--i,0) * 40ms)}
+.js .rise.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rise{opacity:1;transform:none}}
+
+@media (max-width:900px){
+  .top nav a:first-child{display:none}
+  .intro{display:block;padding-bottom:96px}
+  .intro h1{font-size:13vw}
+  .intro p{margin-top:20px}
+  .tabs{left:0;right:0;overflow-x:auto;padding:0 var(--margin);gap:4px}
+  .tabs button{height:40px;padding:0 32px 0 14px;font-size:15px;flex:none}
+  main{display:block;padding-top:32px}
+  .preview{display:none}
+  .row{grid-template-columns:56px 1fr;row-gap:2px;align-items:start}
+  .thumb{width:56px;height:56px}
+  .row .right{grid-column:2;text-align:left}
+  .row .right b{display:inline;margin-right:8px;font-size:18px}
+  .f-grid{display:block}
+  .f-grid p,.f-grid nav{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<header class="head">
+  <div class="top">
+    <a class="mark" href="./"><i aria-hidden="true"></i>Demos · Desafios CEMIG</a>
+    <nav aria-label="Projeto"><a href="identidade/">Identidade visual</a><a href="#demos">Desafios</a></nav>
+  </div>
+  <div class="intro">
+    <h1>Desafios CEMIG em demonstração</h1>
+    <p>Escolha um desafio do Anexo II. A demo abre em outra aba, em tela cheia, com dados fictícios.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Filtrar por área" id="tabs">
+    <button role="tab" aria-selected="true" data-g="all">Todos <span id="c-all"></span></button>
+    <button role="tab" aria-selected="false" data-g="dist">Distribuição <span id="c-dist"></span></button>
+    <button role="tab" aria-selected="false" data-g="jur">Jurídico <span id="c-jur"></span></button>
+    <button role="tab" aria-selected="false" data-g="outras">Outras áreas <span id="c-outras"></span></button>
+  </div>
+</header>
+
+<main id="demos">
+  <h2 class="list-h" id="list-h">13 desafios do Anexo II</h2>
+  <ul class="index" id="index" role="listbox" aria-label="Desafios do Anexo II"></ul>
+  <aside class="preview" aria-live="polite">
+    <div class="frame" id="frame"><span class="scrim"></span><span class="num" id="pv-num"></span></div>
+    <h2 id="pv-title"></h2>
+    <p id="pv-desc"></p>
+    <div class="meta"><span>Área<b id="pv-area"></b></span><span>Teto<b id="pv-teto"></b></span><span>Situação<b id="pv-status"></b></span></div>
+    <div class="actions"><a class="btn" id="pv-btn" href="#" target="_blank" rel="noopener">Abrir demo <span class="arrow" aria-hidden="true">→</span></a><small id="pv-note"></small></div>
+  </aside>
+</main>
+
+<footer>
+  <div class="f-grid">
+    <div class="name">Linha Viva</div>
+    <p>Proposta conceitual, não oficial. Cores baseadas no Pantone 349 C e 130 C; uso da marca CEMIG depende de validação. Todos os dados das demos são fictícios.</p>
+    <nav aria-label="Rodapé"><a href="identidade/">Identidade visual</a><a href="demos/05/" target="_blank" rel="noopener">Demo do Desafio 5</a><a href="demos/09/" target="_blank" rel="noopener">Demo do Desafio 9</a><a href="demos/12/" target="_blank" rel="noopener">Demo do Desafio 12</a></nav>
+  </div>
+  <p class="credits">Fotografias via Wikimedia Commons: “Torres de transmissão com habitações em morros ao fundo no B. Betânia, Ipatinga MG”, HVL, CC BY 4.0; “Represa de Três Marias, novembro de 2014”, Sudhertzen, CC BY-SA 4.0; “Subestação”, Henrique Pinto, CC0; “Acaiaca, Brazil”, Benjamin Thompson, CC BY-SA 2.0; “Presidente João Goulart inaugura duas turbinas na Usina Hidrelétrica de Três Marias (MG)”, domínio público; “Torres de transmissão em Petrolina”, ricardobc, CC BY 3.0; “Relâmpago entre nuvens”, Marciovinicius, CC BY-SA 4.0; “Ipê Amarelo de Peixoto”, James Deann, CC BY-SA 4.0.</p>
+</footer>
+
+<script src="shared/desafios.js"></script>
+<script>
+const D = window.DESAFIOS, IMG = window.DESAFIO_IMG, $ = id => document.getElementById(id);
+const imgStyle = k => k === 'painel' ? ' style="object-position:85% 30%;filter:grayscale(1)"' : '';
+
+// Prévia: uma imagem por foto, trocadas por opacidade
+$('frame').insertAdjacentHTML('afterbegin', Object.entries(IMG).map(([k, f]) => `<img data-k="${k}" src="assets/${f}" alt=""${imgStyle(k)}>`).join(''));
+
+['all','dist','jur','outras'].forEach(g => $('c-' + g).textContent = g === 'all' ? D.length : D.filter(d => d.g === g).length);
+
+let filter = 'all', selected = 12;
+function render(){
+  const rows = D.filter(d => filter === 'all' || d.g === filter);
+  $('list-h').textContent = filter === 'all' ? '13 desafios do Anexo II' : `${rows.length} desafios · ${document.querySelector('#tabs [aria-selected="true"]').firstChild.textContent.trim()}`;
+  $('index').innerHTML = rows.map((d, i) => `
+    <li class="rise" style="--i:${i}"><button class="row" role="option" aria-selected="${d.n === selected}" data-n="${d.n}">
+      <span class="thumb"><img src="assets/${IMG[d.img]}" alt="" loading="lazy"${imgStyle(d.img)}></span>
+      <span><span class="name">${d.t}</span><span class="area">Desafio ${d.n} · ${d.a}</span></span>
+      <span class="right"><b>${d.teto}</b>${d.url ? '<span class="live">Demo disponível</span>' : 'Planejado'}</span>
+    </button></li>`).join('');
+  requestAnimationFrame(() => document.querySelectorAll('.index .rise').forEach(el => el.classList.add('in')));
+  if (!rows.some(d => d.n === selected) && rows.length) { selected = rows.find(d => d.url)?.n || rows[0].n; markSelected(); }
+  show(selected);
+}
+function markSelected(){ document.querySelectorAll('.row').forEach(r => r.setAttribute('aria-selected', +r.dataset.n === selected)); }
+function show(n){
+  const d = D.find(x => x.n === n);
+  document.querySelectorAll('#frame img').forEach(i => i.classList.toggle('on', i.dataset.k === d.img));
+  $('pv-num').textContent = d.n; $('pv-title').textContent = d.t; $('pv-desc').textContent = d.d;
+  $('pv-area').textContent = d.a; $('pv-teto').textContent = d.teto;
+  $('pv-status').textContent = d.url ? 'Demo disponível' : 'Planejado';
+  const b = $('pv-btn');
+  if (d.url) { b.href = d.url; b.removeAttribute('aria-disabled'); b.innerHTML = 'Abrir demo <span class="arrow" aria-hidden="true">→</span>'; $('pv-note').textContent = 'Abre em outra aba. Clique em "Iniciar" para entrar em tela cheia.'; }
+  else { b.href = '#'; b.setAttribute('aria-disabled', 'true'); b.textContent = 'Demo ainda não construída'; $('pv-note').textContent = ''; }
+}
+function open(n){ const d = D.find(x => x.n === n); if (d.url) window.open(d.url, '_blank', 'noopener'); }
+
+$('index').addEventListener('mouseover', e => { const b = e.target.closest('.row'); if (b) show(+b.dataset.n); });
+$('index').addEventListener('mouseleave', () => show(selected));
+$('index').addEventListener('focusin', e => { const b = e.target.closest('.row'); if (b) show(+b.dataset.n); });
+$('index').addEventListener('focusout', () => show(selected));
+$('index').addEventListener('click', e => {
+  const b = e.target.closest('.row'); if (!b) return;
+  const n = +b.dataset.n;
+  if (n === selected && window.matchMedia('(max-width:900px)').matches) return open(n);
+  selected = n; markSelected(); show(n);
+  if (window.matchMedia('(max-width:900px)').matches) open(n);
+});
+$('index').addEventListener('dblclick', e => { const b = e.target.closest('.row'); if (b) open(+b.dataset.n); });
+$('pv-btn').addEventListener('click', e => { if ($('pv-btn').getAttribute('aria-disabled')) e.preventDefault(); });
+$('tabs').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  filter = t.dataset.g;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === t));
+  render();
+});
+$('tabs').addEventListener('keydown', e => {
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const bs = [...document.querySelectorAll('#tabs button')], i = bs.indexOf(document.activeElement);
+  const nx = bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; nx.focus(); nx.click();
+});
+render();
+</script>
+</body>
+</html>

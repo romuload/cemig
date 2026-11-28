@@ -1,0 +1,13 @@
+# Publica só o que foi construído. Todo o resto fica de fora por padrão.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/identidade/
+!/shared/
+!/demos/
+!/assets/
+
+# Arquivos de trabalho e do sistema
+.DS_Store
+.taste-skill/
