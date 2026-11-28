@@ -16,7 +16,11 @@ Demonstrações clicáveis de soluções para os desafios de inovação da CEMIG
 | `shared/` | Estilos, utilidades, gráficos e mapas comuns às demos |
 | `assets/` | Fotografias com licença livre (créditos abaixo) |
 
-## Como abrir
+## Ver online
+
+https://romuload.github.io/cemig/
+
+## Como abrir localmente
 
 As páginas precisam ser servidas por um servidor local (abrir o arquivo direto quebra as imagens):
 
